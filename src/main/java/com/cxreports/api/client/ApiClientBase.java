@@ -19,14 +19,18 @@ import java.util.concurrent.CompletableFuture;
 public abstract class ApiClientBase {
     protected static final PropertyNamingStrategy NAMING_STRATEGY = PropertyNamingStrategies.UPPER_CAMEL_CASE;
     protected static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().setPropertyNamingStrategy(NAMING_STRATEGY);
-
     private final HttpClient httpClient;
+    private final String authToken;
 
-    public ApiClientBase(){
+    public ApiClientBase(String authToken) {
         this.httpClient = HttpClient.newHttpClient();
+        this.authToken = authToken;
     }
 
-    protected abstract HttpRequest onPrepare(HttpRequest request);
+    public ApiClientBase(HttpClient httpClient, String authToken) {
+        this.httpClient = httpClient;
+        this.authToken = authToken;
+    }
 
     public <T> CompletableFuture<T> sendGetAsync(String baseUrl, String apiPath, String endpoint,
                                                  Map<String, Object> queryParams, Class<T> classType) {
@@ -34,6 +38,7 @@ public abstract class ApiClientBase {
             URI uri = UriBuilder.getUri(baseUrl, apiPath, endpoint, queryParams);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
+                    .header("Bearer", authToken)
                     .GET()
                     .timeout(Duration.ofSeconds(30))
                     .build();
@@ -54,6 +59,7 @@ public abstract class ApiClientBase {
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
+                    .header("Bearer", authToken)
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
