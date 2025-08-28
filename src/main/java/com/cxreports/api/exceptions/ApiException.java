@@ -6,7 +6,7 @@ package com.cxreports.api.exceptions;
  * This exception can take multiple message fragments, which will be concatenated
  * with spaces to form a single message.
  */
-public class ApiException extends Exception {
+public class ApiException extends RuntimeException {
 
     public ApiException(String... messages) {
         super(concatStrings(messages));

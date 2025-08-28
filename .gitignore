@@ -22,6 +22,9 @@ target/
 .springBeans
 .sts4-cache
 
+### Dev example folder ###
+ */example/*
+
 ### NetBeans ###
 /nbproject/private/
 /nbbuild/
