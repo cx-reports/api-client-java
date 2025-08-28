@@ -83,7 +83,7 @@ public abstract class ApiClientBase {
         return statusCode >= 200 && statusCode < 300;
     }
 
-    private <T> CompletableFuture<HttpResponse<String>> handleErrorResponse(HttpResponse<String> response) {
+    private CompletableFuture<HttpResponse<String>> handleErrorResponse(HttpResponse<String> response) {
         String errorMessage = String.format("HTTP %d: %s", response.statusCode(), response.body());
 
         // TODO: Create specific exceptions based on status codes
