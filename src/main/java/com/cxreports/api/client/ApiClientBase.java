@@ -2,8 +2,9 @@ package com.cxreports.api.client;
 
 import com.cxreports.api.exceptions.ApiException;
 import com.cxreports.api.exceptions.ObjectDeserializationException;
+import com.cxreports.api.util.ObjectMapperUtility;
+import com.cxreports.api.util.UriBuilder;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 
@@ -18,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 
 public abstract class ApiClientBase {
     protected static final PropertyNamingStrategy NAMING_STRATEGY = PropertyNamingStrategies.UPPER_CAMEL_CASE;
-    protected static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().setPropertyNamingStrategy(NAMING_STRATEGY);
+    private final ObjectMapperUtility objectMapper = ObjectMapperUtility.getInstance();
     private final HttpClient httpClient;
     private final String authToken;
 
@@ -55,7 +56,7 @@ public abstract class ApiClientBase {
         try {
             URI uri = UriBuilder.getUri(baseUrl, apiPath, endpoint, null);
             System.out.println("URI: " + uri);
-            String jsonBody = OBJECT_MAPPER.writeValueAsString(bodyObject);
+            String jsonBody = objectMapper.serialize(bodyObject);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
@@ -110,7 +111,7 @@ public abstract class ApiClientBase {
                 throw new ObjectDeserializationException("Empty response body received");
             }
 
-            return OBJECT_MAPPER.readValue(responseBody, classType);
+            return objectMapper.deserialize(responseBody, classType);
         } catch (JsonProcessingException e) {
             throw new ObjectDeserializationException(e.getMessage());
         }

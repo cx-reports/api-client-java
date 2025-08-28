@@ -1,4 +1,4 @@
-package com.cxreports.api.client;
+package com.cxreports.api.util;
 
 import java.net.URI;
 import java.net.URISyntaxException;
