@@ -27,7 +27,7 @@ public class ObjectMapperUtility {
         return OBJECT_MAPPER.readValue(responseBody, classType);
     }
 
-    public Map<String, Object> EncodeQueryParams(ReportQueryParams query, CxReportsClientConfig config) throws JsonProcessingException {
+    public Map<String, Object> encodeQueryParams(ReportQueryParams query, CxReportsClientConfig config) throws JsonProcessingException {
         Map<String, Object> map = new HashMap<>();
         if (query == null) return null;
 

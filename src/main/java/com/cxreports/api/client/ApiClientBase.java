@@ -33,10 +33,9 @@ public abstract class ApiClientBase {
         this.authToken = authToken;
     }
 
-    public <T> CompletableFuture<T> sendGetAsync(String baseUrl, String apiPath, String endpoint,
-                                                 Map<String, Object> queryParams, Class<T> classType) {
+
+    public <T> CompletableFuture<T> sendGetAsync(URI uri, Class<T> classType) {
         try {
-            URI uri = UriBuilder.getUri(baseUrl, apiPath, endpoint, queryParams);
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
                     .header("Bearer", authToken)
@@ -50,12 +49,9 @@ public abstract class ApiClientBase {
         }
     }
 
-
-    public <T> CompletableFuture<T> sendPostAsync(String baseUrl, String apiPath, String endpoint,
+    public <T> CompletableFuture<T> sendPostAsync(URI uri,
                                                   Object bodyObject, Class<T> classType) {
         try {
-            URI uri = UriBuilder.getUri(baseUrl, apiPath, endpoint, null);
-            System.out.println("URI: " + uri);
             String jsonBody = objectMapper.serialize(bodyObject);
 
             HttpRequest request = HttpRequest.newBuilder()
