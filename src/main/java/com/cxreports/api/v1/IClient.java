@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URISyntaxException;
 import java.net.http.HttpResponse;
 import java.time.OffsetDateTime;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public interface IClient {
@@ -15,15 +14,13 @@ public interface IClient {
 
     CompletableFuture<HttpResponse> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException;
 
-    CompletableFuture<TemporaryData> pushTemporaryData(JsonNode content, OffsetDateTime expires, WorkspaceKey workspaceKey);
+    CompletableFuture<TemporaryDataResponse> pushTemporaryData(JsonNode content, OffsetDateTime expires, WorkspaceKey workspaceKey) throws URISyntaxException;
 
-    CompletableFuture<List<Report>> getReportsAsync(WorkspaceKey workspace, String type, Integer limit, Integer offset);
+    CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspace, String type, Integer limit, Integer offset) throws URISyntaxException;
 
-    CompletableFuture<List<Workspace>> getWorkspacesAsync();
+    CompletableFuture<Workspace[]> getWorkspacesAsync() throws URISyntaxException;
 
-    String getReportPdfDownloadUrl(ReportParams params);
+    CompletableFuture<String> getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
 
-    String getReportPreviewUrl(ReportParams params);
-
-
+    CompletableFuture<String> getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
 }

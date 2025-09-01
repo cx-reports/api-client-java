@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 
+import java.lang.reflect.Array;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -23,22 +24,16 @@ public abstract class ApiClientBase {
     private final HttpClient httpClient;
     private final String authToken;
 
-    public ApiClientBase(String authToken) {
-        this.httpClient = HttpClient.newHttpClient();
-        this.authToken = authToken;
-    }
-
     public ApiClientBase(HttpClient httpClient, String authToken) {
         this.httpClient = httpClient;
         this.authToken = authToken;
     }
 
-
     public <T> CompletableFuture<T> sendGetAsync(URI uri, Class<T> classType) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
-                    .header("Bearer", authToken)
+                    .header("Authorization", "Bearer " + authToken)
                     .GET()
                     .timeout(Duration.ofSeconds(30))
                     .build();
@@ -48,6 +43,24 @@ public abstract class ApiClientBase {
             return CompletableFuture.failedFuture(e);
         }
     }
+    public <T> CompletableFuture<T[]> sendGetArrayAsync(URI uri, Class<T> classType) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .header("Authorization", "Bearer " + authToken)
+                    .GET()
+                    .timeout(Duration.ofSeconds(30))
+                    .build();
+
+            @SuppressWarnings("unchecked")
+            Class<T[]> arrayClass = (Class<T[]>) Array.newInstance(classType, 0).getClass();
+
+            return sendAsync(request, arrayClass);
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
+        }
+    }
+
 
     public <T> CompletableFuture<T> sendPostAsync(URI uri,
                                                   Object bodyObject, Class<T> classType) {
@@ -56,7 +69,7 @@ public abstract class ApiClientBase {
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(uri)
-                    .header("Bearer", authToken)
+                    .header("Authorization", "Bearer " + authToken)
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
