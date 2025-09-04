@@ -1,6 +1,5 @@
 package com.cxreports.api.util;
 
-import com.cxreports.api.v1.models.CxReportsClientConfig;
 import com.cxreports.api.v1.models.ReportQueryParams;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,8 +11,8 @@ import java.util.Map;
 
 public class ObjectMapperUtility {
     protected static final PropertyNamingStrategy NAMING_STRATEGY = PropertyNamingStrategies.UPPER_CAMEL_CASE;
-    private static final ObjectMapperUtility instance = new ObjectMapperUtility();
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper().setPropertyNamingStrategy(NAMING_STRATEGY);
+    private static final ObjectMapperUtility instance = new ObjectMapperUtility();
 
     public static ObjectMapperUtility getInstance() {
         return instance;
@@ -27,7 +26,7 @@ public class ObjectMapperUtility {
         return OBJECT_MAPPER.readValue(responseBody, classType);
     }
 
-    public Map<String, Object> encodeQueryParams(ReportQueryParams query, CxReportsClientConfig config) throws JsonProcessingException {
+    public Map<String, Object> encodeQueryParams(ReportQueryParams query, String defaultTimezone) throws JsonProcessingException {
         Map<String, Object> map = new HashMap<>();
         if (query == null) return null;
 
@@ -35,7 +34,7 @@ public class ObjectMapperUtility {
         if (!query.getData().isNull()) map.put("data", query.getData());
         if (!query.getNonce().isBlank()) map.put("nonce", query.getNonce());
         if (!query.getTimezone().isBlank()) map.put("timezone", query.getTimezone());
-        else if (!config.getDefaultTimezone().isBlank()) map.put("timezone", config.getDefaultTimezone());
+        else if (!defaultTimezone.isBlank()) map.put("timezone",defaultTimezone);
         if (query.getTempDataId() != null) map.put("tempDataId", query.getTempDataId());
 
         return map;

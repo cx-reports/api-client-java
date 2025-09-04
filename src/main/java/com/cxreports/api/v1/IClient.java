@@ -4,6 +4,7 @@ import com.cxreports.api.v1.models.*;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpResponse;
 import java.time.OffsetDateTime;
@@ -20,7 +21,7 @@ public interface IClient {
 
     CompletableFuture<Workspace[]> getWorkspacesAsync() throws URISyntaxException;
 
-    CompletableFuture<String> getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
+    URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
 
     CompletableFuture<String> getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
 }
