@@ -43,13 +43,13 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     }
 
     @Override
-    public CompletableFuture<HttpResponse> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException {
+    public CompletableFuture<HttpResponse<byte[]>> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException {
         String workspaceId = getWorkspaceId(params.getWorkspace());
         String reportId = getReportId(params.getReport());
         var query = objectMapper.encodeQueryParams(params.getQueryParams(), defaultTimezone);
         String path = String.format("ws/%s/reports/%s/pdf", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
         var uri = resolveEndpointUrl(path, query);
-        return sendGetAsyncJSON(uri, HttpResponse.class);
+        return sendGetAsyncDocument(uri);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     @Override
     public CompletableFuture<Workspace[]> getWorkspacesAsync() throws URISyntaxException {
         var uri = resolveEndpointUrl("workspaces", null);
-        System.out.println("URI: " + uri);
+        System.out.println(uri);
         return sendGetArrayAsyncJSON(uri, Workspace.class);
     }
 

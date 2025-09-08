@@ -42,6 +42,21 @@ public abstract class ApiClientBase {
         }
     }
 
+    public CompletableFuture<HttpResponse<byte[]>> sendGetAsyncDocument(URI uri) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .header("Authorization", "Bearer " + authToken)
+                    .GET()
+                    .timeout(Duration.ofSeconds(30))
+                    .build();
+
+            return sendAsyncDocument(request);
+        } catch (Exception e) {
+            return CompletableFuture.failedFuture(e);
+        }
+    }
+
     public <T> CompletableFuture<T[]> sendGetArrayAsyncJSON(URI uri, Class<T> classType) {
         try {
             HttpRequest request = HttpRequest.newBuilder()
@@ -61,7 +76,7 @@ public abstract class ApiClientBase {
 
 
     public <T> CompletableFuture<T> sendPostAsyncJSON(URI uri,
-                                                  Object bodyObject, Class<T> classType) {
+                                                      Object bodyObject, Class<T> classType) {
         try {
             String jsonBody = objectMapper.serialize(bodyObject);
 
@@ -76,14 +91,38 @@ public abstract class ApiClientBase {
 
             return sendAsyncJSON(request, classType);
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            return CompletableFuture.failedFuture(e);
+        }
+    }
+
+    public CompletableFuture<HttpResponse<byte[]>> sendPostAsyncDocument(URI uri,
+                                                                         Object bodyObject) {
+        try {
+            String jsonBody = objectMapper.serialize(bodyObject);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(uri)
+                    .header("Authorization", "Bearer " + authToken)
+                    .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
+                    .header("Content-Type", "application/json")
+                    .header("Accept", String.join(", ",
+                            "application/pdf",
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "application/json"
+                    ))
+                    .timeout(Duration.ofSeconds(30))
+                    .build();
+
+            return sendAsyncDocument(request);
+        } catch (Exception e) {
             return CompletableFuture.failedFuture(e);
         }
     }
 
 
     protected <T> CompletableFuture<T> sendAsyncJSON(HttpRequest request, Class<T> classType) {
-        return httpClient.sendAsync(request,  HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).thenCompose(response -> {
+        return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8)).thenCompose(response -> {
             if (isSuccessfulResponse(response.statusCode())) {
                 return CompletableFuture.completedFuture(response);
             } else {
@@ -92,6 +131,16 @@ public abstract class ApiClientBase {
         }).thenApply(response ->
                 deserializeJsonResponse(response, classType)
         );
+    }
+
+    protected CompletableFuture<HttpResponse<byte[]>> sendAsyncDocument(HttpRequest request) {
+        return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).thenCompose(response -> {
+            if (isSuccessfulResponse(response.statusCode())) {
+                return CompletableFuture.completedFuture(response);
+            } else {
+                return handleErrorResponse(response);
+            }
+        }).thenApply(this::handleDocumentResponse);
     }
 
     private boolean isSuccessfulResponse(int statusCode) {
@@ -112,6 +161,17 @@ public abstract class ApiClientBase {
         } catch (JsonProcessingException e) {
             throw new ObjectDeserializationException(e.getMessage());
         }
+    }
+
+    private HttpResponse<byte[]> handleDocumentResponse(HttpResponse<byte[]> response) {
+        var responseBody = response.body();
+        if (responseBody == null || responseBody.length == 0) {
+            throw new ObjectDeserializationException("Empty response body received");
+        }
+        if (response.headers().allValues("content-type").contains("application/json")) {
+            throw new ApiException("Error while fetching document: ", responseBody.toString());
+        }
+        return response;
     }
 
     //    TODO: Read error response and create appropriate message

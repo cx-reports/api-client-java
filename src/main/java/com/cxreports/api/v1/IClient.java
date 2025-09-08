@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 public interface IClient {
     CompletableFuture<NonceToken> createNonceAuthToken() throws URISyntaxException;
 
-    CompletableFuture<HttpResponse> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException;
+    CompletableFuture<HttpResponse<byte[]>> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException;
 
     CompletableFuture<TemporaryDataResponse> pushTemporaryData(JsonNode content, OffsetDateTime expires, WorkspaceKey workspaceKey) throws URISyntaxException;
 
