@@ -27,6 +27,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     private final Integer defaultWorkspaceId;
     private final String defaultWorkspaceCode;
     private final String defaultTimezone;
+
     public CxReportsClient(String baseUrl, String authToken, int defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient) {
         super(httpClient, authToken);
         this.baseUrl = baseUrl;
@@ -38,7 +39,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
 
     @Override
     public CompletableFuture<NonceToken> createNonceAuthToken() throws URISyntaxException {
-        return sendPostAsync(resolveEndpointUrl("nonce-tokens", null), null, NonceToken.class);
+        return sendPostAsyncJSON(resolveEndpointUrl("nonce-tokens", null), null, NonceToken.class);
     }
 
     @Override
@@ -48,7 +49,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
         var query = objectMapper.encodeQueryParams(params.getQueryParams(), defaultTimezone);
         String path = String.format("ws/%s/reports/%s/pdf", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
         var uri = resolveEndpointUrl(path, query);
-        return sendGetAsync(uri, HttpResponse.class, );
+        return sendGetAsyncJSON(uri, HttpResponse.class);
     }
 
     @Override
@@ -57,7 +58,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
         TemporaryDataCreate data = new TemporaryDataCreate(content, expires);
         String path = String.format("ws/%s/temporary-data", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8));
         var uri = resolveEndpointUrl(path, null);
-        return sendPostAsync(uri, data, TemporaryDataResponse.class);
+        return sendPostAsyncJSON(uri, data, TemporaryDataResponse.class);
     }
 
     @Override
@@ -65,14 +66,14 @@ public class CxReportsClient extends ApiClientBase implements IClient {
         String workspaceId = getWorkspaceId(workspaceKey);
         String path = String.format("ws/%s/reports", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8));
         var uri = resolveEndpointUrl(path, null);
-        return sendGetArrayAsync(uri, Report.class, );
+        return sendGetArrayAsyncJSON(uri, Report.class);
     }
 
     @Override
     public CompletableFuture<Workspace[]> getWorkspacesAsync() throws URISyntaxException {
         var uri = resolveEndpointUrl("workspaces", null);
         System.out.println("URI: " + uri);
-        return sendGetArrayAsync(uri, Workspace.class, );
+        return sendGetArrayAsyncJSON(uri, Workspace.class);
     }
 
     @Override
@@ -92,7 +93,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
         var query = objectMapper.encodeQueryParams(params.getQueryParams(), defaultTimezone);
         String path = String.format("ws/%s/reports/%s/preview", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
         var uri = resolveEndpointUrl(path, query);
-        return sendGetAsync(uri, String.class, );
+        return sendGetAsyncJSON(uri, String.class);
     }
 
     protected URI resolveEndpointUrl(String endpointPath, Map<String, Object> query) throws URISyntaxException {
