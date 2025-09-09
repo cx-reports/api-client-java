@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.Objects;
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ReportQueryParams {
 
@@ -16,13 +17,48 @@ public class ReportQueryParams {
     private final String timezone;
 
     @JsonCreator
-    public ReportQueryParams(@JsonProperty("params") JsonNode params, @JsonProperty("data") JsonNode data, @JsonProperty("tempDataId") Integer tempDataId, @JsonProperty("nonce") String nonce, @JsonProperty("timezone") String timezone) {
+    public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params, @JsonProperty("data") JsonNode data, @JsonProperty("tempDataId") Integer tempDataId, @JsonProperty("timezone") String timezone) {
         this.params = params;
         this.data = data;
         this.tempDataId = tempDataId;
         this.nonce = nonce;
         this.timezone = timezone;
     }
+
+    @JsonCreator
+    public ReportQueryParams(@JsonProperty("nonce") String nonce) {
+        this.params = null;
+        this.data = null;
+        this.tempDataId = null;
+        this.nonce = nonce;
+        this.timezone = null;
+    }
+    @JsonCreator
+    public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params) {
+        this.params = params;
+        this.data = null;
+        this.tempDataId = null;
+        this.nonce = nonce;
+        this.timezone = null;
+    }
+
+    @JsonCreator
+    public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params,@JsonProperty("data") JsonNode data) {
+        this.params = params;
+        this.data = data;
+        this.tempDataId = null;
+        this.nonce = nonce;
+        this.timezone = null;
+    }
+    @JsonCreator
+    public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params, @JsonProperty("tempDataId") Integer tempDataId) {
+        this.params = params;
+        this.data = null;
+        this.tempDataId = tempDataId;
+        this.nonce = nonce;
+        this.timezone = null;
+    }
+
 
     @JsonProperty("params")
     public JsonNode getParams() {
