@@ -59,6 +59,14 @@ public class ReportQueryParams {
         this.timezone = null;
     }
 
+    @JsonCreator
+    public ReportQueryParams( @JsonProperty("params") JsonNode params, @JsonProperty("tempDataId") Integer tempDataId) {
+        this.params = params;
+        this.data = null;
+        this.tempDataId = tempDataId;
+        this.timezone = null;
+        this.nonce = null;
+    }
 
     @JsonProperty("params")
     public JsonNode getParams() {

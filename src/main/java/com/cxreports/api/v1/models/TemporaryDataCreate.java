@@ -13,7 +13,7 @@ import java.util.Objects;
 public class TemporaryDataCreate {
     private final JsonNode content;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
     private final OffsetDateTime expiryDate;
 
     @JsonCreator

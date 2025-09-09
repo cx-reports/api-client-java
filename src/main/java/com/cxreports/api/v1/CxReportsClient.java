@@ -46,7 +46,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     public CompletableFuture<HttpResponse<byte[]>> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException {
         String workspaceId = getWorkspaceId(params.getWorkspace());
         String reportId = getReportId(params.getReport());
-        var query = objectMapper.encodeQueryParams(params.getQueryParams(), defaultTimezone);
+        var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
         String path = String.format("ws/%s/reports/%s/pdf", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
         var uri = resolveEndpointUrl(path, query);
         return sendGetAsyncDocument(uri);
@@ -72,7 +72,6 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     @Override
     public CompletableFuture<Workspace[]> getWorkspacesAsync() throws URISyntaxException {
         var uri = resolveEndpointUrl("workspaces", null);
-        System.out.println(uri);
         return sendGetArrayAsyncJSON(uri, Workspace.class);
     }
 
@@ -80,7 +79,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     public URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
         String workspaceId = getWorkspaceId(params.getWorkspace());
         String reportId = getReportId(params.getReport());
-        var query = objectMapper.encodeQueryParams(params.getQueryParams(), defaultTimezone);
+        var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
         String path = String.format("ws/%s/reports/%s/pdf", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
         return resolveEndpointUrl(path, query);
 
@@ -90,7 +89,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     public CompletableFuture<String> getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
         String workspaceId = getWorkspaceId(params.getWorkspace());
         String reportId = getReportId(params.getReport());
-        var query = objectMapper.encodeQueryParams(params.getQueryParams(), defaultTimezone);
+        var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
         String path = String.format("ws/%s/reports/%s/preview", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
         var uri = resolveEndpointUrl(path, query);
         return sendGetAsyncJSON(uri, String.class);
@@ -113,14 +112,13 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     }
 
     protected String getReportId(ReportKey report) {
-        String reportId = Optional.ofNullable(report)
+        return Optional.ofNullable(report)
                 .map(r -> Optional.ofNullable(r.getId())
                         .map(String::valueOf)
                         .orElse(r.getTypeCode()))
                 .orElseThrow(() -> new ApiException(
                         "Invalid report identification. Missing either reportId or reportType."
                 ));
-        return reportId;
     }
 
     protected String getDefaultWorkspaceId() {

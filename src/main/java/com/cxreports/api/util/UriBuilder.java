@@ -19,10 +19,9 @@ public class UriBuilder {
         if (queryParams != null && !queryParams.isEmpty()) {
             queryString = queryParams.entrySet().stream()
                     .filter(e -> e.getValue() != null)
-                    .map(e -> encode(e.getKey()) + "=" + encode(e.getValue().toString()))
+                    .map(e -> e.getKey() + "=" + e.getValue().toString())
                     .collect(Collectors.joining("&"));
         }
-
         URI baseUri = new URI(baseUrl);
         return new URI(
                 baseUri.getScheme(),
@@ -31,7 +30,6 @@ public class UriBuilder {
                 queryString.isEmpty() ? null : queryString,
                 null
         );
-
     }
 
     private static String removeTrailingSlash(String s) {
