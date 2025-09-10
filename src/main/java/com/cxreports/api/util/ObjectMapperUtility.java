@@ -32,8 +32,8 @@ public class ObjectMapperUtility {
         Map<String, Object> map = new HashMap<>();
         if (query == null) return null;
 
-        if (!query.getParams().isNull()) map.put("params", serialize(query.getParams()));
-        if (!query.getData().isNull()) map.put("data", query.getData());
+        if (query.getParams() != null) map.put("params", serialize(query.getParams()));
+        if (query.getData() != null) map.put("data", query.getData());
         if (query.getNonce() != null && !query.getNonce().isBlank()) map.put("nonce", query.getNonce());
         if (query.getTimezone() != null && !query.getTimezone().isBlank()) map.put("timezone", query.getTimezone());
         else if (defaultTimezone != null && !defaultTimezone.isBlank()) map.put("timezone", defaultTimezone);
