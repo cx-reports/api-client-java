@@ -11,10 +11,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -44,19 +42,23 @@ public class CxReportsClient extends ApiClientBase implements IClient {
 
     @Override
     public CompletableFuture<HttpResponse<byte[]>> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException {
+        return sendGetAsyncDocument(getReportPdfDownloadUrl(params));
+    }
+
+    @Override
+    public URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
         String workspaceId = getWorkspaceId(params.getWorkspace());
         String reportId = getReportId(params.getReport());
         var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
-        String path = String.format("ws/%s/reports/%s/pdf", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
-        var uri = resolveEndpointUrl(path, query);
-        return sendGetAsyncDocument(uri);
+        String path = String.format("ws/%s/reports/%s/pdf", workspaceId, reportId);
+        return resolveEndpointUrl(path, query);
     }
 
     @Override
     public CompletableFuture<TemporaryDataResponse> pushTemporaryData(JsonNode content, OffsetDateTime expires, WorkspaceKey workspaceKey) throws URISyntaxException {
         String workspaceId = getWorkspaceId(workspaceKey);
         TemporaryDataCreate data = new TemporaryDataCreate(content, expires);
-        String path = String.format("ws/%s/temporary-data", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8));
+        String path = String.format("ws/%s/temporary-data", workspaceId);
         var uri = resolveEndpointUrl(path, null);
         return sendPostAsyncJSON(uri, data, TemporaryDataResponse.class);
     }
@@ -64,7 +66,7 @@ public class CxReportsClient extends ApiClientBase implements IClient {
     @Override
     public CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspaceKey, String type, Integer limit, Integer offset) throws URISyntaxException {
         String workspaceId = getWorkspaceId(workspaceKey);
-        String path = String.format("ws/%s/reports", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8));
+        String path = String.format("ws/%s/reports", workspaceId);
         var uri = resolveEndpointUrl(path, null);
         return sendGetArrayAsyncJSON(uri, Report.class);
     }
@@ -75,22 +77,13 @@ public class CxReportsClient extends ApiClientBase implements IClient {
         return sendGetArrayAsyncJSON(uri, Workspace.class);
     }
 
-    @Override
-    public URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
-        String workspaceId = getWorkspaceId(params.getWorkspace());
-        String reportId = getReportId(params.getReport());
-        var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
-        String path = String.format("ws/%s/reports/%s/pdf", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
-        return resolveEndpointUrl(path, query);
-
-    }
 
     @Override
     public CompletableFuture<String> getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
         String workspaceId = getWorkspaceId(params.getWorkspace());
         String reportId = getReportId(params.getReport());
         var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
-        String path = String.format("ws/%s/reports/%s/preview", URLEncoder.encode(workspaceId, StandardCharsets.UTF_8), URLEncoder.encode(reportId, StandardCharsets.UTF_8));
+        String path = String.format("ws/%s/reports/%s/preview", workspaceId, reportId);
         var uri = resolveEndpointUrl(path, query);
         return sendGetAsyncJSON(uri, String.class);
     }
