@@ -9,12 +9,19 @@ import java.util.Objects;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ReportQueryParams {
+    private JsonNode params;
+    private JsonNode data;
+    private Integer tempDataId;
+    private String nonce;
+    private String timezone;
 
-    private final JsonNode params;
-    private final JsonNode data;
-    private final Integer tempDataId;
-    private final String nonce;
-    private final String timezone;
+    private ReportQueryParams(Builder builder) {
+        this.params = builder.params;
+        this.data = builder.data;
+        this.tempDataId = builder.tempDataId;
+        this.nonce = builder.nonce;
+        this.timezone = builder.timezone;
+    }
 
     @JsonCreator
     public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params, @JsonProperty("data") JsonNode data, @JsonProperty("tempDataId") Integer tempDataId, @JsonProperty("timezone") String timezone) {
@@ -33,23 +40,25 @@ public class ReportQueryParams {
         this.nonce = nonce;
         this.timezone = null;
     }
+
     @JsonCreator
-    public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params) {
+    public ReportQueryParams(@JsonProperty("params") JsonNode params) {
         this.params = params;
         this.data = null;
         this.tempDataId = null;
-        this.nonce = nonce;
+        this.nonce = null;
         this.timezone = null;
     }
 
     @JsonCreator
-    public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params,@JsonProperty("data") JsonNode data) {
+    public ReportQueryParams(@JsonProperty("params") JsonNode params, @JsonProperty("data") JsonNode data) {
         this.params = params;
         this.data = data;
         this.tempDataId = null;
-        this.nonce = nonce;
+        this.nonce = null;
         this.timezone = null;
     }
+
     @JsonCreator
     public ReportQueryParams(@JsonProperty("nonce") String nonce, @JsonProperty("params") JsonNode params, @JsonProperty("tempDataId") Integer tempDataId) {
         this.params = params;
@@ -60,7 +69,7 @@ public class ReportQueryParams {
     }
 
     @JsonCreator
-    public ReportQueryParams( @JsonProperty("params") JsonNode params, @JsonProperty("tempDataId") Integer tempDataId) {
+    public ReportQueryParams(@JsonProperty("params") JsonNode params, @JsonProperty("tempDataId") Integer tempDataId) {
         this.params = params;
         this.data = null;
         this.tempDataId = tempDataId;
@@ -73,9 +82,17 @@ public class ReportQueryParams {
         return params;
     }
 
+    public void setParams(JsonNode params) {
+        this.params = params;
+    }
+
     @JsonProperty("data")
     public JsonNode getData() {
         return data;
+    }
+
+    public void setData(JsonNode data) {
+        this.data = data;
     }
 
     @JsonProperty("tempDataId")
@@ -83,14 +100,26 @@ public class ReportQueryParams {
         return tempDataId;
     }
 
+    public void setTempDataId(Integer tempDataId) {
+        this.tempDataId = tempDataId;
+    }
+
     @JsonProperty("nonce")
     public String getNonce() {
         return nonce;
     }
 
+    public void setNonce(String nonce) {
+        this.nonce = nonce;
+    }
+
     @JsonProperty("timezone")
     public String getTimezone() {
         return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
     }
 
     @Override
@@ -110,4 +139,42 @@ public class ReportQueryParams {
     public String toString() {
         return "ReportQueryParams{" + "params=" + params + ", data=" + data + ", tempDataId=" + tempDataId + ", nonce='" + nonce + '\'' + ", timezone='" + timezone + '\'' + '}';
     }
+
+    public static class Builder {
+        private JsonNode params;
+        private JsonNode data;
+        private Integer tempDataId;
+        private String nonce;
+        private String timezone;
+
+        public Builder params(JsonNode params) {
+            this.params = params;
+            return this;
+        }
+
+        public Builder data(JsonNode data) {
+            this.data = data;
+            return this;
+        }
+
+        public Builder tempDataId(Integer tempDataId) {
+            this.tempDataId = tempDataId;
+            return this;
+        }
+
+        public Builder nonce(String nonce) {
+            this.nonce = nonce;
+            return this;
+        }
+
+        public Builder timezone(String timezone) {
+            this.timezone = timezone;
+            return this;
+        }
+
+        public ReportQueryParams build() {
+            return new ReportQueryParams(this);
+        }
+    }
+
 }
