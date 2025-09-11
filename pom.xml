@@ -6,7 +6,13 @@
 
     <groupId>com.cxreports</groupId>
     <artifactId>api-client-java</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0</version>
+    <name>${project.groupId}:${project.artifactId}</name>
+    <description>A lightweight Java client for interacting with the CxReports service.
+        Provides convenient methods for authentication, request building, and response handling..
+    </description>
+    <url>https://cx-reports.com/</url>
+
 
     <dependencies>
         <!-- https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind -->
@@ -41,4 +47,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>http://www.opensource.org/licenses/mit-license.php</url>
+        </license>
+    </licenses>
 </project>
