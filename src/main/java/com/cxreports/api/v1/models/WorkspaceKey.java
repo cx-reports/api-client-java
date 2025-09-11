@@ -18,6 +18,19 @@ public class WorkspaceKey {
         this.code = code;
     }
 
+    @JsonCreator
+    public WorkspaceKey(@JsonProperty("id") Integer id) {
+        this.id = id;
+        this.code = null;
+    }
+
+    @JsonCreator
+    public WorkspaceKey(@JsonProperty("code") String code) {
+        this.id = null;
+        this.code = code;
+    }
+
+
     @JsonProperty("id")
     public Integer getId() {
         return id;
