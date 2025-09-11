@@ -41,7 +41,17 @@ public class CxReportsClient implements IClient {
     private final INonceService nonceService;
     private final IExportService exportService;
 
-
+    /**
+     * Constructs a new CxReportsClient with the specified configuration.
+     *
+     * @param baseUrl the base URL of the CxReports API (e.g., "https://api.cxreports.com")
+     * @param authToken the authentication token for API requests generated via the CxReports client in the user settings
+     * @param defaultWorkspaceId the default workspace ID to use when none is specified
+     * @param defaultWorkspaceCode the default workspace code as fallback identifier
+     * @param defaultTimezone the default timezone for date/time operations (e.g., "UTC", "America/New_York")
+     * @param httpClient the HTTP client instance to use for network requests
+     * @throws IllegalArgumentException if any required parameter is null or invalid
+     */
     public CxReportsClient(String baseUrl, String authToken, int defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient) {
         this.baseUrl = baseUrl;
         this.authToken = authToken;
