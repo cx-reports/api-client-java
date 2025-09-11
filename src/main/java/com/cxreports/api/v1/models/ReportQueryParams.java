@@ -1,5 +1,6 @@
 package com.cxreports.api.v1.models;
 
+import com.cxreports.api.v1.services.util.ExportFormat;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,6 +15,7 @@ public class ReportQueryParams {
     private Integer tempDataId;
     private String nonce;
     private String timezone;
+    private ExportFormat format;
 
     private ReportQueryParams(Builder builder) {
         this.params = builder.params;
@@ -21,6 +23,7 @@ public class ReportQueryParams {
         this.tempDataId = builder.tempDataId;
         this.nonce = builder.nonce;
         this.timezone = builder.timezone;
+        this.format = builder.format;
     }
 
     @JsonCreator
@@ -122,6 +125,15 @@ public class ReportQueryParams {
         this.timezone = timezone;
     }
 
+    @JsonProperty("format")
+    public ExportFormat getFormat() {
+        return format;
+    }
+
+    public void setFormat(ExportFormat format) {
+        this.format = format;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -146,6 +158,8 @@ public class ReportQueryParams {
         private Integer tempDataId;
         private String nonce;
         private String timezone;
+        private ExportFormat format;
+
 
         public Builder params(JsonNode params) {
             this.params = params;
@@ -169,6 +183,11 @@ public class ReportQueryParams {
 
         public Builder timezone(String timezone) {
             this.timezone = timezone;
+            return this;
+        }
+
+        public Builder format(ExportFormat format) {
+            this.format = format;
             return this;
         }
 

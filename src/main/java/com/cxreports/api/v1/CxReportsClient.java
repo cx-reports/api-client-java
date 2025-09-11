@@ -1,11 +1,21 @@
 package com.cxreports.api.v1;
 
-import com.cxreports.api.client.ApiClientBase;
-import com.cxreports.api.exceptions.ApiException;
-import com.cxreports.api.exceptions.MissingWorkspaceException;
+import com.cxreports.api.base.services.api.ApiService;
+import com.cxreports.api.base.services.api.IApiService;
 import com.cxreports.api.util.ObjectMapperUtility;
-import com.cxreports.api.util.UriBuilder;
 import com.cxreports.api.v1.models.*;
+import com.cxreports.api.v1.services.export.ExportService;
+import com.cxreports.api.v1.services.export.IExportService;
+import com.cxreports.api.v1.services.nonce.INonceService;
+import com.cxreports.api.v1.services.nonce.NonceService;
+import com.cxreports.api.v1.services.report.IReportService;
+import com.cxreports.api.v1.services.report.ReportService;
+import com.cxreports.api.v1.services.tempData.ITempDataService;
+import com.cxreports.api.v1.services.tempData.TempDataService;
+import com.cxreports.api.v1.services.util.uri.IUriService;
+import com.cxreports.api.v1.services.util.uri.UriService;
+import com.cxreports.api.v1.services.workspace.IWorkspaceService;
+import com.cxreports.api.v1.services.workspace.WorkspaceService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -14,111 +24,91 @@ import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpResponse;
 import java.time.OffsetDateTime;
-import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-public class CxReportsClient extends ApiClientBase implements IClient {
+public class CxReportsClient implements IClient {
     private final ObjectMapperUtility objectMapper = ObjectMapperUtility.getInstance();
     private final String baseUrl;
     private final String authToken;
     private final Integer defaultWorkspaceId;
     private final String defaultWorkspaceCode;
     private final String defaultTimezone;
+    private final IApiService apiService;
+    private final IUriService uriService;
+    private final IReportService reportService;
+    private final IWorkspaceService workspaceService;
+    private final ITempDataService tempDataService;
+    private final INonceService nonceService;
+    private final IExportService exportService;
+
 
     public CxReportsClient(String baseUrl, String authToken, int defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient) {
-        super(httpClient, authToken);
         this.baseUrl = baseUrl;
         this.authToken = authToken;
         this.defaultWorkspaceId = defaultWorkspaceId;
         this.defaultWorkspaceCode = defaultWorkspaceCode;
         this.defaultTimezone = defaultTimezone;
+        this.apiService = new ApiService(authToken, httpClient);
+        this.uriService = new UriService(baseUrl);
+        this.workspaceService = new WorkspaceService(apiService, uriService, defaultWorkspaceId, defaultWorkspaceCode);
+        this.reportService = new ReportService(workspaceService, apiService, uriService, defaultTimezone);
+        this.tempDataService = new TempDataService(apiService, uriService);
+        this.nonceService = new NonceService(apiService, uriService);
+        this.exportService = new ExportService(workspaceService, apiService, uriService, reportService);
     }
+
 
     @Override
     public CompletableFuture<NonceToken> createNonceAuthToken() throws URISyntaxException {
-        return sendPostAsyncJSON(resolveEndpointUrl("nonce-tokens", null), null, NonceToken.class);
+        return nonceService.createNonceAuthToken();
     }
 
     @Override
     public CompletableFuture<HttpResponse<byte[]>> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException {
-        return sendGetAsyncDocument(getReportPdfDownloadUrl(params));
-    }
-
-    @Override
-    public URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
-        String workspaceId = getWorkspaceId(params.getWorkspace());
-        String reportId = getReportId(params.getReport());
-        var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
-        String path = String.format("ws/%s/reports/%s/pdf", workspaceId, reportId);
-        return resolveEndpointUrl(path, query);
+        return exportService.downloadPdf(params);
     }
 
     @Override
     public CompletableFuture<TemporaryDataResponse> pushTemporaryData(JsonNode content, OffsetDateTime expires, WorkspaceKey workspaceKey) throws URISyntaxException {
-        String workspaceId = getWorkspaceId(workspaceKey);
-        TemporaryDataCreate data = new TemporaryDataCreate(content, expires);
-        String path = String.format("ws/%s/temporary-data", workspaceId);
-        var uri = resolveEndpointUrl(path, null);
-        return sendPostAsyncJSON(uri, data, TemporaryDataResponse.class);
+        var data = new TemporaryDataCreate(content, expires);
+        String workspaceId = workspaceService.getWorkspaceId(workspaceKey);
+        return tempDataService.pushTemporaryData(data, workspaceId);
     }
 
     @Override
-    public CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspaceKey, String type, Integer limit, Integer offset) throws URISyntaxException {
-        String workspaceId = getWorkspaceId(workspaceKey);
-        String path = String.format("ws/%s/reports", workspaceId);
-        var uri = resolveEndpointUrl(path, null);
-        return sendGetArrayAsyncJSON(uri, Report.class);
+    public CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspace, String type, Integer limit, Integer offset) throws URISyntaxException {
+        return reportService.getReportsAsync(workspaceService.getWorkspaceId(workspace), type, limit, offset);
     }
 
     @Override
     public CompletableFuture<Workspace[]> getWorkspacesAsync() throws URISyntaxException {
-        var uri = resolveEndpointUrl("workspaces", null);
-        return sendGetArrayAsyncJSON(uri, Workspace.class);
+        return workspaceService.getWorkspacesAsync();
     }
-
 
     @Override
-    public CompletableFuture<String> getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
-        String workspaceId = getWorkspaceId(params.getWorkspace());
-        String reportId = getReportId(params.getReport());
-        var query = objectMapper.mapQueryParams(params.getQueryParams(), defaultTimezone);
-        String path = String.format("ws/%s/reports/%s/preview", workspaceId, reportId);
-        var uri = resolveEndpointUrl(path, query);
-        return sendGetAsyncJSON(uri, String.class);
+    public URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
+        return reportService.getReportPdfDownloadUrlWithQuery(params);
     }
 
-    protected URI resolveEndpointUrl(String endpointPath, Map<String, Object> query) throws URISyntaxException {
-        return resolveEndpointWithApiPath("/api/v1/", endpointPath, query);
+    @Override
+    public URI getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
+        return reportService.getReportPreviewUrl(params);
     }
 
-    protected URI resolveEndpointWithApiPath(String apiPath, String endpointPath, Map<String, Object> query) throws URISyntaxException {
-        return UriBuilder.getUri(baseUrl, apiPath, endpointPath, query);
+    @Override
+    public CompletableFuture<AsyncExportResponse> startDocumentExport(WorkspaceKey workspaceKey, ReportKey reportKey, ExportParams params) throws URISyntaxException {
+        String workspaceId = workspaceService.getWorkspaceId(workspaceKey);
+        String reportId = reportService.getReportId(reportKey);
+        return exportService.exportDocumentAsync(workspaceId, reportId, params);
     }
 
-    protected String getWorkspaceId(WorkspaceKey workspace) {
-        return Optional.ofNullable(workspace)
-                .map(w -> Optional.ofNullable(w.getId())
-                        .map(String::valueOf)
-                        .orElse(w.getCode()))
-                .orElseGet(this::getDefaultWorkspaceId);
+    @Override
+    public CompletableFuture<ReportExportStatusResponse> getExportStatus(String workspaceId, Integer tempFileId) throws URISyntaxException {
+        return exportService.getExportStatus(workspaceId, tempFileId);
     }
 
-    protected String getReportId(ReportKey report) {
-        return Optional.ofNullable(report)
-                .map(r -> Optional.ofNullable(r.getId())
-                        .map(String::valueOf)
-                        .orElse(r.getTypeCode()))
-                .orElseThrow(() -> new ApiException(
-                        "Invalid report identification. Missing either reportId or reportType."
-                ));
-    }
-
-    protected String getDefaultWorkspaceId() {
-        if (defaultWorkspaceId != null)
-            return defaultWorkspaceId.toString();
-        else if (!defaultWorkspaceCode.isBlank()) {
-            return defaultWorkspaceCode;
-        } else throw new MissingWorkspaceException();
+    @Override
+    public CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(String workspaceId, Integer tempFileId) throws URISyntaxException {
+        return exportService.downloadCompletedFile(workspaceId, tempFileId);
     }
 }

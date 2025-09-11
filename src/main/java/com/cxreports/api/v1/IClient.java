@@ -23,5 +23,11 @@ public interface IClient {
 
     URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
 
-    CompletableFuture<String> getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
+    URI getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
+
+    CompletableFuture<AsyncExportResponse> startDocumentExport(WorkspaceKey workspaceKey, ReportKey reportKey, ExportParams params) throws URISyntaxException;
+
+    CompletableFuture<ReportExportStatusResponse> getExportStatus(String workspaceId, Integer tempFileId) throws URISyntaxException;
+
+    CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(String workspaceId, Integer tempFileId) throws URISyntaxException;
 }
