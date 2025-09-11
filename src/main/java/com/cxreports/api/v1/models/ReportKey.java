@@ -18,6 +18,12 @@ public class ReportKey {
         this.typeCode = typeCode;
     }
 
+    @JsonCreator
+    public ReportKey(@JsonProperty("id") Integer id) {
+        this.id = id;
+        this.typeCode = null;
+    }
+    
     public Integer getId() {
         return id;
     }
