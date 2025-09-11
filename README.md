@@ -114,11 +114,13 @@ String reportParams = """
 var dataJson = objectMapper.readTree(reportData);
 var paramsJson = objectMapper.readTree(reportParams);
 
-//Create a nonce token if generating a download link that will be accessed from an unauthorized client or sending a preview url to an iframe
+// Create a nonce token if generating a download link that will be accessed 
+// from an unauthorized client or sending a preview url to an iframe
 String nonce = client.createNonceAuthToken().get().getNonce();
 
 
-// The data can optionally be pushed to the server, using the tempDataService,  where it will be stored temporarily and can be used as a datasource for the exported reports
+// The data can optionally be pushed to the server, using the tempDataService,  
+// where it will be stored temporarily and can be used as a datasource for the exported reports
 
 
 var queryParams = new ReportQueryParams.Builder()
