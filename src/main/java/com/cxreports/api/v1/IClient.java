@@ -149,4 +149,22 @@ public interface IClient {
      * @throws URISyntaxException if the download endpoint URI is malformed
      */
     CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(String workspaceId, Integer tempFileId) throws URISyntaxException;
+
+    /**
+     * Retrieves all report types available in the specified workspace.
+     *
+     * <p>This method returns the list of report types that the authenticated user
+     * has access to within the given workspace. Each report type describes a
+     * category of reports and includes metadata such as its unique code,
+     * human-readable name, description, and default report information.</p>
+     *
+     * <p>This endpoint is commonly used for report discovery, UI selection,
+     * and to determine default reports associated with each report type.</p>
+     *
+     * @param workspaceKey the workspace identifier (ID or code);
+     *                     if {@code null}, the default workspace is used
+     * @return a CompletableFuture containing an array of {@link ReportType}
+     * @throws URISyntaxException if the report types endpoint URI is malformed
+     */
+    CompletableFuture<ReportType[]> getReportTypes(WorkspaceKey workspaceKey) throws URISyntaxException, JsonProcessingException;
 }

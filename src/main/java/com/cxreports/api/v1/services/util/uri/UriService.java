@@ -18,6 +18,7 @@ public class UriService implements IUriService {
     private final static String EXPORT = "ws/%s/reports/%s/export";
     private final static String STATUS = "ws/%s/exports/%s/status";
     private final static String CONTENT = "ws/%s/exports/%s/content";
+    private final static String REPORT_TYPES = "ws/%s/report-types";
 
     private final String baseUrl;
 
@@ -85,4 +86,8 @@ public class UriService implements IUriService {
         return resolveEndpointUrlWithQuery(String.format(PREVIEW, workspaceId, reportId), query);
     }
 
+    @Override
+    public URI resolveReportTypesPath(String workspaceId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format( REPORT_TYPES, workspaceId));
+    }
 }

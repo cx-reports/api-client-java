@@ -28,4 +28,6 @@ public interface IUriService {
     URI resolveTempDataPath(String workspaceId) throws URISyntaxException;
 
     URI resolvePreviewPath(String workspaceId, String reportId, Map<String, Object> query) throws URISyntaxException;
+
+    URI resolveReportTypesPath(String workspaceId) throws URISyntaxException;
 }

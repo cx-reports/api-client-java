@@ -10,6 +10,7 @@ import com.cxreports.api.v1.services.nonce.INonceService;
 import com.cxreports.api.v1.services.nonce.NonceService;
 import com.cxreports.api.v1.services.report.IReportService;
 import com.cxreports.api.v1.services.report.ReportService;
+import com.cxreports.api.v1.services.reportType.IReportTypeService;
 import com.cxreports.api.v1.services.tempData.ITempDataService;
 import com.cxreports.api.v1.services.tempData.TempDataService;
 import com.cxreports.api.v1.services.util.uri.IUriService;
@@ -40,6 +41,7 @@ public class CxReportsClient implements IClient {
     private final ITempDataService tempDataService;
     private final INonceService nonceService;
     private final IExportService exportService;
+    private final IReportTypeService reportTypeService;
 
     /**
      * Constructs a new CxReportsClient with the specified configuration.
@@ -52,12 +54,13 @@ public class CxReportsClient implements IClient {
      * @param httpClient the HTTP client instance to use for network requests
      * @throws IllegalArgumentException if any required parameter is null or invalid
      */
-    public CxReportsClient(String baseUrl, String authToken, int defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient) {
+    public CxReportsClient(String baseUrl, String authToken, int defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient, IReportTypeService reportTypeService) {
         this.baseUrl = baseUrl;
         this.authToken = authToken;
         this.defaultWorkspaceId = defaultWorkspaceId;
         this.defaultWorkspaceCode = defaultWorkspaceCode;
         this.defaultTimezone = defaultTimezone;
+        this.reportTypeService = reportTypeService;
         this.apiService = new ApiService(authToken, httpClient);
         this.uriService = new UriService(baseUrl);
         this.workspaceService = new WorkspaceService(apiService, uriService, defaultWorkspaceId, defaultWorkspaceCode);
@@ -120,5 +123,10 @@ public class CxReportsClient implements IClient {
     @Override
     public CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(String workspaceId, Integer tempFileId) throws URISyntaxException {
         return exportService.downloadCompletedFile(workspaceId, tempFileId);
+    }
+
+    @Override
+    public CompletableFuture<ReportType[]> getReportTypes(WorkspaceKey workspaceKey) throws URISyntaxException, JsonProcessingException {
+        return reportTypeService.getReportTypes(workspaceKey);
     }
 }
