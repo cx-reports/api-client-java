@@ -19,6 +19,11 @@ public class UriService implements IUriService {
     private final static String STATUS = "ws/%s/exports/%s/status";
     private final static String CONTENT = "ws/%s/exports/%s/content";
     private final static String REPORT_TYPES = "ws/%s/report-types";
+    private final static String JOB = "ws/%s/jobs";
+    private final static String JOB_RUN = "ws/%s/jobs/%s/runs";
+    private final static String JOB_STATUS = "ws/%s/jobs/%s/runs/%d/status";
+    private final static String JOB_REVIEW = "ws/%s/jobs/%s/runs/%d/generate-review-document";
+    private final static String JOB_DELIVER = "ws/%s/jobs/%s/runs/%d/deliver";
 
     private final String baseUrl;
 
@@ -88,6 +93,31 @@ public class UriService implements IUriService {
 
     @Override
     public URI resolveReportTypesPath(String workspaceId) throws URISyntaxException {
-        return resolveEndpointUrl(String.format( REPORT_TYPES, workspaceId));
+        return resolveEndpointUrl(String.format(REPORT_TYPES, workspaceId));
+    }
+
+    @Override
+    public URI resolveJobsPath(String workspaceId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(JOB, workspaceId));
+    }
+
+    @Override
+    public URI resolveJobDeliveryPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(JOB_DELIVER, workspaceId, jobId, runId));
+    }
+
+    @Override
+    public URI resolveJobReviewDocumentPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(JOB_REVIEW, workspaceId, jobId, runId));
+    }
+
+    @Override
+    public URI resolveJobRunStatusPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(JOB_STATUS, workspaceId, jobId, runId));
+    }
+
+    @Override
+    public URI resolveJobRunsPath(String workspaceId, String jobId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(JOB_RUN, workspaceId, jobId));
     }
 }

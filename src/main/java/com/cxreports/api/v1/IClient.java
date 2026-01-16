@@ -167,4 +167,88 @@ public interface IClient {
      * @throws URISyntaxException if the report types endpoint URI is malformed
      */
     CompletableFuture<ReportType[]> getReportTypes(WorkspaceKey workspaceKey) throws URISyntaxException, JsonProcessingException;
+
+    /**
+     * Retrieves all jobs available in the specified workspace.
+     *
+     * <p>This method returns the list of jobs that the authenticated user
+     * has access to within the given workspace. Each job includes metadata
+     * such as its unique identifier, name, description, code, review requirements,
+     * active status, and the timestamp of the last run.</p>
+     *
+     * <p>This endpoint is commonly used for job discovery, monitoring job
+     * activity, and building job selection interfaces.</p>
+     *
+     * @param workspaceKey the workspace identifier (ID or code);
+     *                     if {@code null}, the default workspace is used
+     * @return a CompletableFuture containing an array of {@link Job}
+     * @throws URISyntaxException if the jobs endpoint URI is malformed
+     */
+    CompletableFuture<Job[]> getJobs(WorkspaceKey workspaceKey) throws URISyntaxException;
+
+    /**
+     * Starts a new job run for the specified job.
+     *
+     * <p>This method initiates a new execution of a job with the provided
+     * parameters and data. The job run executes asynchronously, and this
+     * method returns immediately with a job run identifier that can be used
+     * to track the execution status.</p>
+     *
+     * <p>Use {@link #getJobRunStatus} to monitor the progress of the job run.</p>
+     *
+     * @param params the job parameters containing workspace and job identifiers
+     * @param request the job run request containing execution parameters and data
+     * @return a CompletableFuture containing {@link JobRun} with the new job run ID
+     * @throws URISyntaxException if the job run endpoint URI is malformed
+     */
+    CompletableFuture<JobRun> startNewJobRun(JobParams params, JobRunRequest request) throws URISyntaxException;
+
+    /**
+     * Retrieves the current status of a job run.
+     *
+     * <p>Use this method to poll the status of a job run started with
+     * {@link #startNewJobRun}. The response includes whether the job run
+     * has finished, the status of all entries, and detailed information
+     * about each entry's execution state.</p>
+     *
+     * @param params the job parameters containing workspace, job, and job run identifiers
+     * @return a CompletableFuture containing {@link JobRunStatus} with current execution status
+     * @throws URISyntaxException if the status endpoint URI is malformed
+     */
+    CompletableFuture<JobRunStatus> getJobRunStatus(JobParams params) throws URISyntaxException;
+
+    /**
+     * Generates a consolidated review document for a completed job run.
+     *
+     * <p>This method creates a review document that consolidates all entries
+     * from the specified job run. The document generation is asynchronous,
+     * and this method returns a temporary file ID that can be used to check
+     * the generation status and download the completed document.</p>
+     *
+     * <p>Use {@link #getExportStatus} to check when the document is ready,
+     * then {@link #downloadCompletedFile} to retrieve it.</p>
+     *
+     * @param params the job parameters containing workspace, job, and job run identifiers
+     * @return a CompletableFuture containing {@link AsyncReportGenerationResponse}
+     *         with temporary file ID for tracking generation progress
+     * @throws URISyntaxException if the generate review document endpoint URI is malformed
+     */
+    CompletableFuture<AsyncReportGenerationResponse> generateReviewDocument(JobParams params) throws URISyntaxException;
+
+    /**
+     * Delivers all entries for a job run after approval.
+     *
+     * <p>This method finalizes and delivers all entries associated with
+     * the specified job run. It should only be called after the job run
+     * has been reviewed and approved. The delivery process executes
+     * synchronously and returns a boolean indicating success.</p>
+     *
+     * <p>This operation is typically the final step in a job run workflow
+     * for jobs that require review before delivery.</p>
+     *
+     * @param params the job parameters containing workspace, job, and job run identifiers
+     * @return a CompletableFuture containing {@link Boolean} indicating delivery success
+     * @throws URISyntaxException if the delivery endpoint URI is malformed
+     */
+    CompletableFuture<Boolean> jobRunDeliver(JobParams params) throws URISyntaxException;
 }

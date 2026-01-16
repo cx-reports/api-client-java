@@ -30,4 +30,14 @@ public interface IUriService {
     URI resolvePreviewPath(String workspaceId, String reportId, Map<String, Object> query) throws URISyntaxException;
 
     URI resolveReportTypesPath(String workspaceId) throws URISyntaxException;
+
+    URI resolveJobsPath(String workspaceId) throws URISyntaxException;
+
+    URI resolveJobDeliveryPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException;
+
+    URI resolveJobReviewDocumentPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException;
+
+    URI resolveJobRunStatusPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException;
+
+    URI resolveJobRunsPath(String workspaceId, String jobId) throws URISyntaxException;
 }
