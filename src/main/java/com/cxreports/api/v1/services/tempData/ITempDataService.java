@@ -7,6 +7,5 @@ import java.net.URISyntaxException;
 import java.util.concurrent.CompletableFuture;
 
 public interface ITempDataService {
-
     CompletableFuture<TemporaryDataResponse> pushTemporaryData(TemporaryDataCreate data, String workspaceId) throws URISyntaxException;
 }

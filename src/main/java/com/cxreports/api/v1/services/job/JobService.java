@@ -59,8 +59,8 @@ public class JobService implements  IJobService{
     }
 
     @Override
-    public String getJobId(JobKey job) {
-        return Optional.ofNullable(job)
+    public String getJobId(JobKey jobKey) {
+        return Optional.ofNullable(jobKey)
                 .map(w -> Optional.ofNullable(w.getId())
                         .map(String::valueOf)
                         .orElse(w.getCode()))

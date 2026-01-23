@@ -92,8 +92,8 @@ public class CxReportsClient implements IClient {
     }
 
     @Override
-    public CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspace, String type, Integer limit, Integer offset) throws URISyntaxException {
-        return reportService.getReportsAsync(workspaceService.getWorkspaceId(workspace), type, limit, offset);
+    public CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspaceKey, String type, Integer limit, Integer offset) throws URISyntaxException {
+        return reportService.getReportsAsync(workspaceService.getWorkspaceId(workspaceKey), type, limit, offset);
     }
 
     @Override
@@ -113,19 +113,17 @@ public class CxReportsClient implements IClient {
 
     @Override
     public CompletableFuture<AsyncExportResponse> startDocumentExport(WorkspaceKey workspaceKey, ReportKey reportKey, ExportParams params) throws URISyntaxException {
-        String workspaceId = workspaceService.getWorkspaceId(workspaceKey);
-        String reportId = reportService.getReportId(reportKey);
-        return exportService.exportDocumentAsync(workspaceId, reportId, params);
+        return exportService.exportDocumentAsync(workspaceKey, reportKey, params);
     }
 
     @Override
-    public CompletableFuture<ReportExportStatusResponse> getExportStatus(String workspaceId, Integer tempFileId) throws URISyntaxException {
-        return exportService.getExportStatus(workspaceId, tempFileId);
+    public CompletableFuture<ReportExportStatusResponse> getExportStatus(WorkspaceKey workspaceKey, Integer tempFileId) throws URISyntaxException {
+        return exportService.getExportStatus(workspaceKey, tempFileId);
     }
 
     @Override
-    public CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(String workspaceId, Integer tempFileId) throws URISyntaxException {
-        return exportService.downloadCompletedFile(workspaceId, tempFileId);
+    public CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(WorkspaceKey workspaceKey, Integer tempFileId) throws URISyntaxException {
+        return exportService.downloadCompletedFile(workspaceKey, tempFileId);
     }
 
     @Override

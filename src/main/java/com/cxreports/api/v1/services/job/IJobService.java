@@ -12,5 +12,5 @@ public interface IJobService {
     CompletableFuture<AsyncReportGenerationResponse> generateReviewDocument(JobParams params) throws URISyntaxException;
     CompletableFuture<Boolean> deliver(JobParams params) throws URISyntaxException;
 
-    String getJobId(JobKey job);
+    String getJobId(JobKey jobKey);
 }

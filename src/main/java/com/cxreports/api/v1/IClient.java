@@ -134,7 +134,7 @@ public interface IClient {
      * @return a CompletableFuture containing {@link ReportExportStatusResponse} with current status
      * @throws URISyntaxException if the status check endpoint URI is malformed
      */
-    CompletableFuture<ReportExportStatusResponse> getExportStatus(String workspaceId, Integer tempFileId) throws URISyntaxException;
+    CompletableFuture<ReportExportStatusResponse> getExportStatus(WorkspaceKey workspaceKey, Integer tempFileId) throws URISyntaxException;
 
     /**
      * Downloads a completed export file.
@@ -148,7 +148,7 @@ public interface IClient {
      * @return a CompletableFuture containing the HTTP response with exported file content as byte array
      * @throws URISyntaxException if the download endpoint URI is malformed
      */
-    CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(String workspaceId, Integer tempFileId) throws URISyntaxException;
+    CompletableFuture<HttpResponse<byte[]>> downloadCompletedFile(WorkspaceKey workspaceKey, Integer tempFileId) throws URISyntaxException;
 
     /**
      * Retrieves all report types available in the specified workspace.
