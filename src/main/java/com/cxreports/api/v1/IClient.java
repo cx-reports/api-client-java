@@ -129,7 +129,7 @@ public interface IClient {
      * {@link #startDocumentExport}. The response indicates whether the export
      * is still processing, completed successfully, or failed.</p>
      *
-     * @param workspaceId the workspace ID where the export is running
+     * @param workspaceKey the workspace ID where the export is running
      * @param tempFileId the temporary file ID returned from the export start operation
      * @return a CompletableFuture containing {@link ReportExportStatusResponse} with current status
      * @throws URISyntaxException if the status check endpoint URI is malformed
@@ -143,7 +143,7 @@ public interface IClient {
      * status is completed using {@link #getExportStatus}. It retrieves the
      * final exported document as a byte array.</p>
      *
-     * @param workspaceId the workspace ID where the export was completed
+     * @param workspaceKey the workspace ID where the export was completed
      * @param tempFileId the temporary file ID of the completed export
      * @return a CompletableFuture containing the HTTP response with exported file content as byte array
      * @throws URISyntaxException if the download endpoint URI is malformed
