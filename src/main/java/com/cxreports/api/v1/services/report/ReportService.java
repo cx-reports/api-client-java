@@ -65,7 +65,7 @@ public class ReportService implements IReportService {
                         .map(String::valueOf)
                         .orElse(r.getTypeCode()))
                 .orElseThrow(() -> new ApiException(
-                        "Invalid report identification. Missing either reportId or reportType."
+                        "Invalid report identification. Missing reportId and reportType."
                 ));
     }
 }

@@ -31,18 +31,28 @@ public class WorkspaceService implements IWorkspaceService {
 
     @Override
     public String getWorkspaceId(WorkspaceKey workspace) {
-        return Optional.ofNullable(workspace)
-                .map(w -> Optional.ofNullable(w.getId())
-                        .map(String::valueOf)
-                        .orElse(w.getCode()))
-                .orElseGet(this::getDefaultWorkspaceId);
+        if (workspace == null) {
+            return getDefaultWorkspaceId();
+        }
+
+        if (workspace.getId() != null) {
+            return String.valueOf(workspace.getId());
+        }
+
+        String code = workspace.getCode();
+        if (code != null && !code.isBlank()) {
+            return code;
+        }
+
+        return getDefaultWorkspaceId();
     }
+
 
     @Override
     public String getDefaultWorkspaceId() {
         if (defaultWorkspaceId != null)
             return defaultWorkspaceId.toString();
-        else if (!defaultWorkspaceCode.isBlank()) {
+        else if (defaultWorkspaceCode != null &&  !defaultWorkspaceCode.trim().isBlank()) {
             return defaultWorkspaceCode;
         } else throw new MissingWorkspaceException();
     }
