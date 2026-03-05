@@ -169,6 +169,34 @@ public interface IClient {
     CompletableFuture<ReportType[]> getReportTypes(WorkspaceKey workspaceKey) throws URISyntaxException, JsonProcessingException;
 
     /**
+     * Retrieves all themes available in the specified workspace.
+     *
+     * <p>Each theme has a code, name, and id and can be used as the optional
+     * {@code theme} parameter when exporting or generating PDFs (e.g. in
+     * {@link ReportQueryParams} or {@link ExportParams}).</p>
+     *
+     * @param workspaceKey the workspace identifier (ID or code);
+     *                     if {@code null}, the default workspace is used
+     * @return a CompletableFuture containing an array of {@link Theme} (code, name, id)
+     * @throws URISyntaxException if the themes endpoint URI is malformed
+     */
+    CompletableFuture<Theme[]> getThemes(WorkspaceKey workspaceKey) throws URISyntaxException;
+
+    /**
+     * Retrieves all report templates available in the specified workspace.
+     *
+     * <p>Each template has a code, name, and id and can be used as the optional
+     * {@code template} parameter when exporting or generating PDFs (e.g. in
+     * {@link ReportQueryParams} or {@link ExportParams}).</p>
+     *
+     * @param workspaceKey the workspace identifier (ID or code);
+     *                     if {@code null}, the default workspace is used
+     * @return a CompletableFuture containing an array of {@link ReportTemplate} (code, name, id)
+     * @throws URISyntaxException if the templates endpoint URI is malformed
+     */
+    CompletableFuture<ReportTemplate[]> getReportTemplates(WorkspaceKey workspaceKey) throws URISyntaxException;
+
+    /**
      * Retrieves all jobs available in the specified workspace.
      *
      * <p>This method returns the list of jobs that the authenticated user

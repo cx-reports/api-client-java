@@ -11,8 +11,12 @@ import com.cxreports.api.v1.services.nonce.INonceService;
 import com.cxreports.api.v1.services.nonce.NonceService;
 import com.cxreports.api.v1.services.report.IReportService;
 import com.cxreports.api.v1.services.report.ReportService;
+import com.cxreports.api.v1.services.reportTemplate.IReportTemplateService;
+import com.cxreports.api.v1.services.reportTemplate.ReportTemplateService;
 import com.cxreports.api.v1.services.reportType.IReportTypeService;
 import com.cxreports.api.v1.services.tempData.ITempDataService;
+import com.cxreports.api.v1.services.theme.IThemeService;
+import com.cxreports.api.v1.services.theme.ThemeService;
 import com.cxreports.api.v1.services.tempData.TempDataService;
 import com.cxreports.api.v1.services.util.uri.IUriService;
 import com.cxreports.api.v1.services.util.uri.UriService;
@@ -43,6 +47,8 @@ public class CxReportsClient implements IClient {
     private final INonceService nonceService;
     private final IExportService exportService;
     private final IReportTypeService reportTypeService;
+    private final IThemeService themeService;
+    private final IReportTemplateService reportTemplateService;
     private final IJobService jobService;
 
     /**
@@ -71,6 +77,8 @@ public class CxReportsClient implements IClient {
         this.tempDataService = new TempDataService(apiService, uriService);
         this.nonceService = new NonceService(apiService, uriService);
         this.exportService = new ExportService(workspaceService, apiService, uriService, reportService);
+        this.themeService = new ThemeService(workspaceService, uriService, apiService);
+        this.reportTemplateService = new ReportTemplateService(workspaceService, uriService, apiService);
     }
 
 
@@ -129,6 +137,16 @@ public class CxReportsClient implements IClient {
     @Override
     public CompletableFuture<ReportType[]> getReportTypes(WorkspaceKey workspaceKey) throws URISyntaxException, JsonProcessingException {
         return reportTypeService.getReportTypes(workspaceKey);
+    }
+
+    @Override
+    public CompletableFuture<Theme[]> getThemes(WorkspaceKey workspaceKey) throws URISyntaxException {
+        return themeService.getThemes(workspaceKey);
+    }
+
+    @Override
+    public CompletableFuture<ReportTemplate[]> getReportTemplates(WorkspaceKey workspaceKey) throws URISyntaxException {
+        return reportTemplateService.getReportTemplates(workspaceKey);
     }
 
     @Override

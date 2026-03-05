@@ -31,6 +31,10 @@ public interface IUriService {
 
     URI resolveReportTypesPath(String workspaceId) throws URISyntaxException;
 
+    URI resolveThemesPath(String workspaceId) throws URISyntaxException;
+
+    URI resolveTemplatesPath(String workspaceId) throws URISyntaxException;
+
     URI resolveJobsPath(String workspaceId) throws URISyntaxException;
 
     URI resolveJobDeliveryPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException;

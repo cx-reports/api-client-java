@@ -19,6 +19,8 @@ public class UriService implements IUriService {
     private final static String STATUS = "ws/%s/exports/%s/status";
     private final static String CONTENT = "ws/%s/exports/%s/content";
     private final static String REPORT_TYPES = "ws/%s/report-types";
+    private final static String THEMES = "ws/%s/themes";
+    private final static String TEMPLATES = "ws/%s/templates";
     private final static String JOB = "ws/%s/jobs";
     private final static String JOB_RUN = "ws/%s/jobs/%s/runs";
     private final static String JOB_STATUS = "ws/%s/jobs/%s/runs/%d/status";
@@ -94,6 +96,16 @@ public class UriService implements IUriService {
     @Override
     public URI resolveReportTypesPath(String workspaceId) throws URISyntaxException {
         return resolveEndpointUrl(String.format(REPORT_TYPES, workspaceId));
+    }
+
+    @Override
+    public URI resolveThemesPath(String workspaceId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(THEMES, workspaceId));
+    }
+
+    @Override
+    public URI resolveTemplatesPath(String workspaceId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(TEMPLATES, workspaceId));
     }
 
     @Override

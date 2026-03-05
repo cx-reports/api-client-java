@@ -19,9 +19,11 @@ public class ExportParams {
     private Boolean includeAttachments;
     private List<Integer> excludePages;
     private Integer tempDataId;
+    private String theme;
+    private String template;
 
     @JsonCreator
-    public ExportParams(JsonNode params, JsonNode data, String lang, String timezone, ExportFormat format, Boolean includeAttachments, List<Integer> excludePages, Integer tempDataId) {
+    public ExportParams(JsonNode params, JsonNode data, String lang, String timezone, ExportFormat format, Boolean includeAttachments, List<Integer> excludePages, Integer tempDataId, String theme, String template) {
         this.params = params;
         this.data = data;
         this.lang = lang;
@@ -30,6 +32,8 @@ public class ExportParams {
         this.includeAttachments = includeAttachments;
         this.excludePages = excludePages;
         this.tempDataId = tempDataId;
+        this.theme = theme;
+        this.template = template;
     }
 
     @JsonProperty("params")
@@ -104,6 +108,26 @@ public class ExportParams {
         this.tempDataId = tempDataId;
     }
 
+    /** Optional theme code for report export styling. Sent in request body only (not in params). */
+    @JsonProperty("theme")
+    public String getTheme() {
+        return theme;
+    }
+
+    public void setTheme(String theme) {
+        this.theme = theme;
+    }
+
+    /** Optional report template code for export. Sent in request body only (not in params). */
+    @JsonProperty("template")
+    public String getTemplate() {
+        return template;
+    }
+
+    public void setTemplate(String template) {
+        this.template = template;
+    }
+
     @Override
     public String toString() {
         return "ReportExportRequest{" +
@@ -115,6 +139,8 @@ public class ExportParams {
                 ", includeAttachments=" + includeAttachments +
                 ", excludePages=" + excludePages +
                 ", tempDataId=" + tempDataId +
+                ", theme='" + theme + '\'' +
+                ", template='" + template + '\'' +
                 '}';
     }
 }

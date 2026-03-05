@@ -97,6 +97,23 @@ ReportType[] workspaceTypes = client.getReportTypes(workspace).get();
 // - defaultReport: associated default report metadata
 ```
 
+#### Getting themes and report templates
+
+Themes and report templates can be used as optional `theme` and `template` values when exporting or generating PDFs.
+```java
+// Get all themes from default workspace
+Theme[] themes = client.getThemes(null).get();
+
+// Get themes from specific workspace
+Theme[] workspaceThemes = client.getThemes(new WorkspaceKey(456)).get();
+// Each Theme has: id (int), code (String), name (String)
+
+// Get all report templates
+ReportTemplate[] templates = client.getReportTemplates(null).get();
+ReportTemplate[] workspaceTemplates = client.getReportTemplates(new WorkspaceKey("WS_CODE")).get();
+// Each ReportTemplate has: id (int), code (String), name (String)
+```
+
 #### Report export
 ```java
 var objectMapper = ObjectMapperUtility.getInstance();
@@ -143,6 +160,8 @@ var queryParams = new ReportQueryParams.Builder()
                 .params(paramsNode)
                 .data(dataNode)
                 .nonce(nonce) //optional
+                .theme("DARK")      // optional: theme code for export styling
+                .template("INVOICE") // optional: report template code
                 .build();
 
 // The download methods return the received HttpResponse<byte[]> and it is up to the user to process it as needed
@@ -158,7 +177,8 @@ var pdfResponse = client.downloadPdfAsync(new ReportParams(
 var queryParams = new ReportQueryParams.Builder()
                 .params(paramsNode)
                 .data(dataNode)
-                ...
+                .theme("DARK")           // optional
+                .template("INVOICE")     // optional
                 .format(ExportFormat.HTML) // or any other supported format
                 ...
                 .build();
@@ -203,6 +223,8 @@ var queryParams = new ReportQueryParams.Builder()
 
 This is recommended for larger reports which take a long time to export and can cause a connection timeout.
 This way, the export is being prepared in the background and once it is complete, the document can be fetched.
+
+`ExportParams` supports optional `theme` and `template` (set via setters); they are sent in the request body only, not in the params dictionary.
 ```java
 // 1. Start the export with the configured parameters, workspace and report info
 var response =  client.startDocumentExport(workspaceKey, reportKey, params).get();

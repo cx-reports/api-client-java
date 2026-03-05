@@ -38,6 +38,8 @@ public class ObjectMapperUtility {
         if (query.getTimezone() != null && !query.getTimezone().isBlank()) map.put("timezone", query.getTimezone());
         else if (defaultTimezone != null && !defaultTimezone.isBlank()) map.put("timezone", defaultTimezone);
         if (query.getTempDataId() != null) map.put("tempDataId", query.getTempDataId());
+        if (query.getTheme() != null && !query.getTheme().isBlank()) map.put("theme", query.getTheme());
+        if (query.getTemplate() != null && !query.getTemplate().isBlank()) map.put("template", query.getTemplate());
         return map;
     }
 }

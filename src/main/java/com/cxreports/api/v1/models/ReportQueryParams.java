@@ -16,6 +16,8 @@ public class ReportQueryParams {
     private String nonce;
     private String timezone;
     private ExportFormat format;
+    private String theme;
+    private String template;
 
     private ReportQueryParams(Builder builder) {
         this.params = builder.params;
@@ -24,6 +26,8 @@ public class ReportQueryParams {
         this.nonce = builder.nonce;
         this.timezone = builder.timezone;
         this.format = builder.format;
+        this.theme = builder.theme;
+        this.template = builder.template;
     }
 
     @JsonCreator
@@ -134,22 +138,48 @@ public class ReportQueryParams {
         this.format = format;
     }
 
+    /**
+     * Optional theme code or identifier for PDF/report export styling.
+     * When present, included in the request body or query .
+     */
+    @JsonProperty("theme")
+    public String getTheme() {
+        return theme;
+    }
+
+    public void setTheme(String theme) {
+        this.theme = theme;
+    }
+
+    /**
+     * Optional report template code or identifier for PDF/report export.
+     * When present, included in the request body or query.
+     */
+    @JsonProperty("template")
+    public String getTemplate() {
+        return template;
+    }
+
+    public void setTemplate(String template) {
+        this.template = template;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ReportQueryParams that = (ReportQueryParams) o;
-        return Objects.equals(params, that.params) && Objects.equals(data, that.data) && Objects.equals(tempDataId, that.tempDataId) && Objects.equals(nonce, that.nonce) && Objects.equals(timezone, that.timezone);
+        return Objects.equals(params, that.params) && Objects.equals(data, that.data) && Objects.equals(tempDataId, that.tempDataId) && Objects.equals(nonce, that.nonce) && Objects.equals(timezone, that.timezone) && Objects.equals(theme, that.theme) && Objects.equals(template, that.template);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(params, data, tempDataId, nonce, timezone);
+        return Objects.hash(params, data, tempDataId, nonce, timezone, theme, template);
     }
 
     @Override
     public String toString() {
-        return "ReportQueryParams{" + "params=" + params + ", data=" + data + ", tempDataId=" + tempDataId + ", nonce='" + nonce + '\'' + ", timezone='" + timezone + '\'' + '}';
+        return "ReportQueryParams{" + "params=" + params + ", data=" + data + ", tempDataId=" + tempDataId + ", nonce='" + nonce + '\'' + ", timezone='" + timezone + '\'' + ", theme='" + theme + '\'' + ", template='" + template + '\'' + '}';
     }
 
     public static class Builder {
@@ -159,7 +189,8 @@ public class ReportQueryParams {
         private String nonce;
         private String timezone;
         private ExportFormat format;
-
+        private String theme;
+        private String template;
 
         public Builder params(JsonNode params) {
             this.params = params;
@@ -188,6 +219,18 @@ public class ReportQueryParams {
 
         public Builder format(ExportFormat format) {
             this.format = format;
+            return this;
+        }
+
+        /** Optional theme code for PDF/report export. */
+        public Builder theme(String theme) {
+            this.theme = theme;
+            return this;
+        }
+
+        /** Optional report template code for PDF/report export. */
+        public Builder template(String template) {
+            this.template = template;
             return this;
         }
 
