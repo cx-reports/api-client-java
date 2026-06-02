@@ -67,15 +67,13 @@ CxReportsClient client = new CxReportsClient(
 import com.cxreports.api.v1.models.*;
 
 // Get all reports from default workspace
-Report[] allReports = client.getReportsAsync(null, null, null, null).get();
+Report[] allReports = client.getReportsAsync(null, null).get();
 
-// Get reports with filters
+// Get reports filtered by report type
 WorkspaceKey workspace = new WorkspaceKey(456); // or new WorkspaceKey("WS_CODE")
 CompletableFuture<Report[]> filteredReports = client.getReportsAsync(
     workspace,    // Workspace (null for default)
-    "invoice",    // Report type filter
-    10,          // Limit
-    0            // Offset
+    "invoice"     // Report type filter (null or blank for all types)
 );
 ```
 
