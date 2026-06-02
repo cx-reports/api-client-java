@@ -2,11 +2,11 @@ package com.cxreports.api.v1;
 
 import com.cxreports.api.base.services.api.ApiService;
 import com.cxreports.api.base.services.api.IApiService;
-import com.cxreports.api.util.ObjectMapperUtility;
 import com.cxreports.api.v1.models.*;
 import com.cxreports.api.v1.services.export.ExportService;
 import com.cxreports.api.v1.services.export.IExportService;
 import com.cxreports.api.v1.services.job.IJobService;
+import com.cxreports.api.v1.services.job.JobService;
 import com.cxreports.api.v1.services.nonce.INonceService;
 import com.cxreports.api.v1.services.nonce.NonceService;
 import com.cxreports.api.v1.services.report.IReportService;
@@ -14,6 +14,7 @@ import com.cxreports.api.v1.services.report.ReportService;
 import com.cxreports.api.v1.services.reportTemplate.IReportTemplateService;
 import com.cxreports.api.v1.services.reportTemplate.ReportTemplateService;
 import com.cxreports.api.v1.services.reportType.IReportTypeService;
+import com.cxreports.api.v1.services.reportType.ReportTypeService;
 import com.cxreports.api.v1.services.tempData.ITempDataService;
 import com.cxreports.api.v1.services.theme.IThemeService;
 import com.cxreports.api.v1.services.theme.ThemeService;
@@ -33,12 +34,6 @@ import java.time.OffsetDateTime;
 import java.util.concurrent.CompletableFuture;
 
 public class CxReportsClient implements IClient {
-    private final ObjectMapperUtility objectMapper = ObjectMapperUtility.getInstance();
-    private final String baseUrl;
-    private final String authToken;
-    private final Integer defaultWorkspaceId;
-    private final String defaultWorkspaceCode;
-    private final String defaultTimezone;
     private final IApiService apiService;
     private final IUriService uriService;
     private final IReportService reportService;
@@ -56,20 +51,13 @@ public class CxReportsClient implements IClient {
      *
      * @param baseUrl the base URL of the CxReports API (e.g., "<a href="https://api.cxreports.com">https://api.cxreports.com</a>")
      * @param authToken the authentication token for API requests generated via the CxReports client in the user settings
-     * @param defaultWorkspaceId the default workspace ID to use when none is specified
+     * @param defaultWorkspaceId the default workspace ID to use when none is specified (may be null if a code is provided)
      * @param defaultWorkspaceCode the default workspace code as fallback identifier
      * @param defaultTimezone the default timezone for date/time operations (e.g., "UTC", "America/New_York")
      * @param httpClient the HTTP client instance to use for network requests
      * @throws IllegalArgumentException if any required parameter is null or invalid
      */
-    public CxReportsClient(String baseUrl, String authToken, int defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient, IReportTypeService reportTypeService, IJobService jobService) {
-        this.baseUrl = baseUrl;
-        this.authToken = authToken;
-        this.defaultWorkspaceId = defaultWorkspaceId;
-        this.defaultWorkspaceCode = defaultWorkspaceCode;
-        this.defaultTimezone = defaultTimezone;
-        this.reportTypeService = reportTypeService;
-        this.jobService = jobService;
+    public CxReportsClient(String baseUrl, String authToken, Integer defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient) {
         this.apiService = new ApiService(authToken, httpClient);
         this.uriService = new UriService(baseUrl);
         this.workspaceService = new WorkspaceService(apiService, uriService, defaultWorkspaceId, defaultWorkspaceCode);
@@ -79,6 +67,8 @@ public class CxReportsClient implements IClient {
         this.exportService = new ExportService(workspaceService, apiService, uriService, reportService);
         this.themeService = new ThemeService(workspaceService, uriService, apiService);
         this.reportTemplateService = new ReportTemplateService(workspaceService, uriService, apiService);
+        this.reportTypeService = new ReportTypeService(workspaceService, uriService, apiService);
+        this.jobService = new JobService(workspaceService, apiService, uriService);
     }
 
 
@@ -93,6 +83,11 @@ public class CxReportsClient implements IClient {
     }
 
     @Override
+    public CompletableFuture<HttpResponse<byte[]>> exportDocument(ReportParams params) throws JsonProcessingException, URISyntaxException {
+        return exportService.exportDocument(params);
+    }
+
+    @Override
     public CompletableFuture<TemporaryDataResponse> pushTemporaryData(JsonNode content, OffsetDateTime expires, WorkspaceKey workspaceKey) throws URISyntaxException {
         var data = new TemporaryDataCreate(content, expires);
         String workspaceId = workspaceService.getWorkspaceId(workspaceKey);
@@ -100,8 +95,15 @@ public class CxReportsClient implements IClient {
     }
 
     @Override
-    public CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspaceKey, String type, Integer limit, Integer offset) throws URISyntaxException {
-        return reportService.getReportsAsync(workspaceService.getWorkspaceId(workspaceKey), type, limit, offset);
+    public CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspaceKey, String type) throws URISyntaxException {
+        return reportService.getReportsAsync(workspaceService.getWorkspaceId(workspaceKey), type);
+    }
+
+    @Override
+    public CompletableFuture<ReportPage[]> getReportPages(WorkspaceKey workspaceKey, ReportKey report) throws URISyntaxException {
+        String workspaceId = workspaceService.getWorkspaceId(workspaceKey);
+        String reportId = reportService.getReportId(report);
+        return reportService.getReportPagesAsync(workspaceId, reportId);
     }
 
     @Override

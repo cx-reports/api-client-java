@@ -11,6 +11,10 @@ public interface IUriService {
 
     URI resolveReportsPath(String workspaceId) throws URISyntaxException;
 
+    URI resolveReportsPath(String workspaceId, Map<String, Object> query) throws URISyntaxException;
+
+    URI resolveReportPagesPath(String workspaceId, String reportId) throws URISyntaxException;
+
     URI resolveWorkspacesPath() throws URISyntaxException;
 
     URI resolveNoncePath() throws URISyntaxException;

@@ -15,21 +15,27 @@ public class UriBuilder {
             Map<String, Object> queryParams) throws URISyntaxException {
 
         String path = removeTrailingSlash(apiPath) + "/" + removeLeadingSlash(endpointPath);
-        String queryString = "";
-        if (queryParams != null && !queryParams.isEmpty()) {
-            queryString = queryParams.entrySet().stream()
-                    .filter(e -> e.getValue() != null)
-                    .map(e -> e.getKey() + "=" + e.getValue())
-                    .collect(Collectors.joining("&"));
-        }
+
         URI baseUri = new URI(baseUrl);
-        return new URI(
-                baseUri.getScheme(),
-                baseUri.getAuthority(),
-                path,
-                queryString.isEmpty() ? null : queryString,
-                null
-        );
+        // Build the scheme/authority/path portion, letting URI escape the path component.
+        URI withPath = new URI(baseUri.getScheme(), baseUri.getAuthority(), path, null, null);
+
+        if (queryParams == null || queryParams.isEmpty()) {
+            return withPath;
+        }
+
+        String queryString = queryParams.entrySet().stream()
+                .filter(e -> e.getValue() != null)
+                .map(e -> encode(e.getKey()) + "=" + encode(String.valueOf(e.getValue())))
+                .collect(Collectors.joining("&"));
+
+        if (queryString.isEmpty()) {
+            return withPath;
+        }
+
+        // The query is already percent-encoded, so build the final URI from the raw string
+        // to avoid the multi-argument constructor re-encoding the separators.
+        return new URI(withPath.toASCIIString() + "?" + queryString);
     }
 
     private static String removeTrailingSlash(String s) {
@@ -41,6 +47,9 @@ public class UriBuilder {
     }
 
     private static String encode(String s) {
-        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+        // URLEncoder applies application/x-www-form-urlencoded rules, which encode a space as
+        // '+'. Generic URI query parsing does not turn '+' back into a space, so emit %20 to keep
+        // the value unambiguous when round-tripped.
+        return URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20");
     }
 }

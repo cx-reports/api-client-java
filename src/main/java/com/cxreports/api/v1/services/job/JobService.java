@@ -1,6 +1,7 @@
 package com.cxreports.api.v1.services.job;
 
 import com.cxreports.api.base.services.api.IApiService;
+import com.cxreports.api.exceptions.ApiException;
 import com.cxreports.api.v1.models.*;
 import com.cxreports.api.v1.services.util.uri.IUriService;
 import com.cxreports.api.v1.services.workspace.IWorkspaceService;
@@ -64,6 +65,8 @@ public class JobService implements  IJobService{
                 .map(w -> Optional.ofNullable(w.getId())
                         .map(String::valueOf)
                         .orElse(w.getCode()))
-                .orElseThrow();
+                .orElseThrow(() -> new ApiException(
+                        "Invalid job identification. Missing job id and code."
+                ));
     }
 }

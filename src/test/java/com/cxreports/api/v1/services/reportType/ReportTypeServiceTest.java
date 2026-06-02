@@ -35,7 +35,7 @@ class ReportTypeServiceTest {
 
     @BeforeEach
     void setup() {
-        service = new ReportTypeService(workspaceService, uriService, null, apiService);
+        service = new ReportTypeService(workspaceService, uriService, apiService);
     }
 
     @Test
@@ -58,7 +58,7 @@ class ReportTypeServiceTest {
         ReportType[] expectedArray = new ReportType[]{ expected };
 
         when(workspaceService.getWorkspaceId(workspaceKey)).thenReturn(workspaceId);
-        when(uriService.resolveReportsPath(workspaceId)).thenReturn(expectedUri);
+        when(uriService.resolveReportTypesPath(workspaceId)).thenReturn(expectedUri);
         when(apiService.sendGetArrayAsyncJSON(expectedUri, ReportType.class))
                 .thenReturn(CompletableFuture.completedFuture(expectedArray));
 
@@ -67,7 +67,7 @@ class ReportTypeServiceTest {
         assertArrayEquals(expectedArray, result);
 
         verify(workspaceService).getWorkspaceId(workspaceKey);
-        verify(uriService).resolveReportsPath(workspaceId);
+        verify(uriService).resolveReportTypesPath(workspaceId);
         verify(apiService).sendGetArrayAsyncJSON(expectedUri, ReportType.class);
         verifyNoMoreInteractions(workspaceService, uriService, apiService);
     }

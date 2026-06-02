@@ -6,6 +6,7 @@ import com.cxreports.api.util.ObjectMapperUtility;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 
 public class ResponseService implements IResponseService {
@@ -27,8 +28,8 @@ public class ResponseService implements IResponseService {
         if (responseBody == null || responseBody.length == 0) {
             throw new ObjectDeserializationException("Empty response body received");
         }
-        if (response.headers().allValues("content-type").contains("application/json")) {
-            throw new ApiException("Error while fetching document: ", responseBody.toString());
+        if (response.headers().allValues("content-type").stream().anyMatch(ct -> ct.contains("application/json"))) {
+            throw new ApiException("Error while fetching document: " + new String(responseBody, StandardCharsets.UTF_8));
         }
         return response;
     }

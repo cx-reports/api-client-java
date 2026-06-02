@@ -13,6 +13,7 @@ public class UriService implements IUriService {
     private final static String PDF = "ws/%s/reports/%s/pdf";
     private final static String TEMP_DATA = "ws/%s/temporary-data";
     private final static String REPORTS = "ws/%s/reports";
+    private final static String REPORT_PAGES = "ws/%s/reports/%s/pages";
     private final static String WORKSPACES = "workspaces";
     private final static String PREVIEW = "ws/%s/reports/%s/preview";
     private final static String EXPORT = "ws/%s/reports/%s/export";
@@ -46,6 +47,16 @@ public class UriService implements IUriService {
     @Override
     public URI resolveReportsPath(String workspaceId) throws URISyntaxException {
         return resolveEndpointUrl(String.format(REPORTS, workspaceId));
+    }
+
+    @Override
+    public URI resolveReportsPath(String workspaceId, Map<String, Object> query) throws URISyntaxException {
+        return resolveEndpointUrlWithQuery(String.format(REPORTS, workspaceId), query);
+    }
+
+    @Override
+    public URI resolveReportPagesPath(String workspaceId, String reportId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(REPORT_PAGES, workspaceId, reportId));
     }
 
     @Override

@@ -1,8 +1,6 @@
 package com.cxreports.api.v1.services.reportType;
 
 import com.cxreports.api.base.services.api.IApiService;
-import com.cxreports.api.util.ObjectMapperUtility;
-import com.cxreports.api.v1.models.Report;
 import com.cxreports.api.v1.models.ReportType;
 import com.cxreports.api.v1.models.WorkspaceKey;
 import com.cxreports.api.v1.services.util.uri.IUriService;
@@ -17,7 +15,7 @@ public class ReportTypeService implements IReportTypeService{
     private final IUriService uriService;
     private final IApiService apiService;
 
-    public ReportTypeService(IWorkspaceService workspaceService, IUriService uriService, ObjectMapperUtility objectMapper, IApiService apiService) {
+    public ReportTypeService(IWorkspaceService workspaceService, IUriService uriService, IApiService apiService) {
         this.workspaceService = workspaceService;
         this.uriService = uriService;
         this.apiService = apiService;
@@ -26,6 +24,6 @@ public class ReportTypeService implements IReportTypeService{
     @Override
     public CompletableFuture<ReportType[]> getReportTypes(WorkspaceKey workspaceKey) throws JsonProcessingException, URISyntaxException {
         String workspaceId = workspaceService.getWorkspaceId(workspaceKey);
-        return apiService.sendGetArrayAsyncJSON(uriService.resolveReportsPath(workspaceId), ReportType.class);
+        return apiService.sendGetArrayAsyncJSON(uriService.resolveReportTypesPath(workspaceId), ReportType.class);
     }
 }

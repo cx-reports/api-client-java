@@ -19,7 +19,7 @@ public class ReportExportStatusResponse {
     private String errorMessage;
     private OffsetDateTime expiryTime;
     private String name;
-    private long contentSize;
+    private Long contentSize;
     private String contentType;
 
 
@@ -80,11 +80,11 @@ public class ReportExportStatusResponse {
     }
 
     @JsonProperty("contentSize")
-    public long getContentSize() {
+    public Long getContentSize() {
         return contentSize;
     }
 
-    public void setContentSize(long contentSize) {
+    public void setContentSize(Long contentSize) {
         this.contentSize = contentSize;
     }
 

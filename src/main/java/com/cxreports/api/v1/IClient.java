@@ -37,6 +37,20 @@ public interface IClient {
     CompletableFuture<HttpResponse<byte[]>> downloadPdfAsync(ReportParams params) throws JsonProcessingException, URISyntaxException;
 
     /**
+     * Sends an async POST request to render and download the report (PDF or other format).
+     *
+     * <p>This is the POST counterpart to {@link #downloadPdfAsync(ReportParams)}: the report
+     * parameters and data are sent in the request body instead of the query string, which
+     * avoids URL length limits when passing large {@code params}/{@code data} payloads.</p>
+     *
+     * @param params the report parameters including workspace, report identification, and query parameters
+     * @return a CompletableFuture containing the HTTP response with the document content as a byte array
+     * @throws JsonProcessingException if the report parameters cannot be serialized to JSON
+     * @throws URISyntaxException      if the export URI is malformed
+     */
+    CompletableFuture<HttpResponse<byte[]>> exportDocument(ReportParams params) throws JsonProcessingException, URISyntaxException;
+
+    /**
      * Pushes temporary data to the specified workspace.
      *
      * <p>Temporary data is stored with an expiration time and is used for report generation, by providing the temporaryDataId, returned by this method, to the PDF download method.
@@ -58,13 +72,26 @@ public interface IClient {
      * data retrieval.</p>
      *
      * @param workspace the workspace to retrieve reports from (null uses the provided default workspace)
-     * @param type      the report type filter (null retrieves all types)
-     * @param limit     the maximum number of reports to return (null for no limit)
-     * @param offset    the number of reports to skip for pagination (null for no offset)
+     * @param type      the report type filter (null or blank retrieves all types)
      * @return a CompletableFuture containing an array of Report objects
      * @throws URISyntaxException if the reports endpoint URI is malformed
      */
-    CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspace, String type, Integer limit, Integer offset) throws URISyntaxException;
+    CompletableFuture<Report[]> getReportsAsync(WorkspaceKey workspace, String type) throws URISyntaxException;
+
+    /**
+     * Sends an asynchronous GET request to retrieve the pages of a specific report.
+     *
+     * <p>Each page describes a section of the report and includes its id, name, and
+     * {@link com.cxreports.api.v1.models.ReportPageTypeEnum type} (page, subreport, or
+     * document-merge). Page numbers can be used with the {@code excludePages} option
+     * of {@link ExportParams} to omit pages from a generated document.</p>
+     *
+     * @param workspace the workspace containing the report (null uses the default workspace)
+     * @param report    the report to retrieve pages for (by id or report type code)
+     * @return a CompletableFuture containing an array of {@link ReportPage} objects
+     * @throws URISyntaxException if the report pages endpoint URI is malformed
+     */
+    CompletableFuture<ReportPage[]> getReportPages(WorkspaceKey workspace, ReportKey report) throws URISyntaxException;
 
     /**
      * Sends an asynchronous GET request to retrieve all workspaces available to the user.

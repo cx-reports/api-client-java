@@ -33,11 +33,14 @@ public class ObjectMapperUtility {
         if (query == null) return null;
 
         if (query.getParams() != null) map.put("params", serialize(query.getParams()));
-        if (query.getData() != null) map.put("data", query.getData());
+        if (query.getData() != null) map.put("data", serialize(query.getData()));
         if (query.getNonce() != null && !query.getNonce().isBlank()) map.put("nonce", query.getNonce());
         if (query.getTimezone() != null && !query.getTimezone().isBlank()) map.put("timezone", query.getTimezone());
         else if (defaultTimezone != null && !defaultTimezone.isBlank()) map.put("timezone", defaultTimezone);
+        if (query.getLang() != null && !query.getLang().isBlank()) map.put("lang", query.getLang());
         if (query.getTempDataId() != null) map.put("tempDataId", query.getTempDataId());
+        if (query.getFormat() != null) map.put("format", query.getFormat().getValue());
+        if (query.getIncludeAttachments() != null) map.put("includeAttachments", query.getIncludeAttachments());
         if (query.getTheme() != null && !query.getTheme().isBlank()) map.put("theme", query.getTheme());
         if (query.getTemplate() != null && !query.getTemplate().isBlank()) map.put("template", query.getTemplate());
         return map;

@@ -11,7 +11,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.mockito.ArgumentCaptor;
+
 import java.net.URI;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,13 +54,63 @@ class ReportServiceTest {
                 .thenReturn(CompletableFuture.completedFuture(expected));
 
         Report[] result = service
-                .getReportsAsync(workspaceId, null, null, null)
+                .getReportsAsync(workspaceId, null)
                 .join();
 
         assertArrayEquals(expected, result);
 
         verify(uriService).resolveReportsPath(workspaceId);
         verify(apiService).sendGetArrayAsyncJSON(expectedUri, Report.class);
+        verifyNoMoreInteractions(uriService, apiService);
+        verifyNoInteractions(workspaceService);
+    }
+
+    @Test
+    void getReportsAsync_ShouldPassTypeFilter_WhenTypeProvided() throws Exception {
+
+        String workspaceId = "123";
+        URI expectedUri = new URI("https://api/reports/123?type=invoice");
+
+        Report[] expected = new Report[]{ mock(Report.class) };
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, Object>> queryCaptor = ArgumentCaptor.forClass(Map.class);
+
+        when(uriService.resolveReportsPath(eq(workspaceId), any()))
+                .thenReturn(expectedUri);
+        when(apiService.sendGetArrayAsyncJSON(expectedUri, Report.class))
+                .thenReturn(CompletableFuture.completedFuture(expected));
+
+        Report[] result = service.getReportsAsync(workspaceId, "invoice").join();
+
+        assertArrayEquals(expected, result);
+
+        verify(uriService).resolveReportsPath(eq(workspaceId), queryCaptor.capture());
+        assertEquals("invoice", queryCaptor.getValue().get("type"));
+        verify(apiService).sendGetArrayAsyncJSON(expectedUri, Report.class);
+        verifyNoMoreInteractions(uriService, apiService);
+        verifyNoInteractions(workspaceService);
+    }
+
+    @Test
+    void getReportPagesAsync_ShouldCallApiWithResolvedUri() throws Exception {
+
+        String workspaceId = "123";
+        String reportId = "SALES";
+        URI expectedUri = new URI("https://api/reports/123/SALES/pages");
+
+        ReportPage[] expected = new ReportPage[]{ mock(ReportPage.class) };
+
+        when(uriService.resolveReportPagesPath(workspaceId, reportId)).thenReturn(expectedUri);
+        when(apiService.sendGetArrayAsyncJSON(expectedUri, ReportPage.class))
+                .thenReturn(CompletableFuture.completedFuture(expected));
+
+        ReportPage[] result = service.getReportPagesAsync(workspaceId, reportId).join();
+
+        assertArrayEquals(expected, result);
+
+        verify(uriService).resolveReportPagesPath(workspaceId, reportId);
+        verify(apiService).sendGetArrayAsyncJSON(expectedUri, ReportPage.class);
         verifyNoMoreInteractions(uriService, apiService);
         verifyNoInteractions(workspaceService);
     }

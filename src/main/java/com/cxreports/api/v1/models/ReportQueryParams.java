@@ -15,7 +15,9 @@ public class ReportQueryParams {
     private Integer tempDataId;
     private String nonce;
     private String timezone;
+    private String lang;
     private ExportFormat format;
+    private Boolean includeAttachments;
     private String theme;
     private String template;
 
@@ -25,7 +27,9 @@ public class ReportQueryParams {
         this.tempDataId = builder.tempDataId;
         this.nonce = builder.nonce;
         this.timezone = builder.timezone;
+        this.lang = builder.lang;
         this.format = builder.format;
+        this.includeAttachments = builder.includeAttachments;
         this.theme = builder.theme;
         this.template = builder.template;
     }
@@ -129,6 +133,16 @@ public class ReportQueryParams {
         this.timezone = timezone;
     }
 
+    /** Optional preferred language of the report (e.g. "en", "de"). */
+    @JsonProperty("lang")
+    public String getLang() {
+        return lang;
+    }
+
+    public void setLang(String lang) {
+        this.lang = lang;
+    }
+
     @JsonProperty("format")
     public ExportFormat getFormat() {
         return format;
@@ -136,6 +150,16 @@ public class ReportQueryParams {
 
     public void setFormat(ExportFormat format) {
         this.format = format;
+    }
+
+    /** When true, the report and its data attachments are zipped together. */
+    @JsonProperty("includeAttachments")
+    public Boolean getIncludeAttachments() {
+        return includeAttachments;
+    }
+
+    public void setIncludeAttachments(Boolean includeAttachments) {
+        this.includeAttachments = includeAttachments;
     }
 
     /**
@@ -169,17 +193,17 @@ public class ReportQueryParams {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ReportQueryParams that = (ReportQueryParams) o;
-        return Objects.equals(params, that.params) && Objects.equals(data, that.data) && Objects.equals(tempDataId, that.tempDataId) && Objects.equals(nonce, that.nonce) && Objects.equals(timezone, that.timezone) && Objects.equals(theme, that.theme) && Objects.equals(template, that.template);
+        return Objects.equals(params, that.params) && Objects.equals(data, that.data) && Objects.equals(tempDataId, that.tempDataId) && Objects.equals(nonce, that.nonce) && Objects.equals(timezone, that.timezone) && Objects.equals(lang, that.lang) && format == that.format && Objects.equals(includeAttachments, that.includeAttachments) && Objects.equals(theme, that.theme) && Objects.equals(template, that.template);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(params, data, tempDataId, nonce, timezone, theme, template);
+        return Objects.hash(params, data, tempDataId, nonce, timezone, lang, format, includeAttachments, theme, template);
     }
 
     @Override
     public String toString() {
-        return "ReportQueryParams{" + "params=" + params + ", data=" + data + ", tempDataId=" + tempDataId + ", nonce='" + nonce + '\'' + ", timezone='" + timezone + '\'' + ", theme='" + theme + '\'' + ", template='" + template + '\'' + '}';
+        return "ReportQueryParams{" + "params=" + params + ", data=" + data + ", tempDataId=" + tempDataId + ", nonce='" + nonce + '\'' + ", timezone='" + timezone + '\'' + ", lang='" + lang + '\'' + ", format=" + format + ", includeAttachments=" + includeAttachments + ", theme='" + theme + '\'' + ", template='" + template + '\'' + '}';
     }
 
     public static class Builder {
@@ -188,7 +212,9 @@ public class ReportQueryParams {
         private Integer tempDataId;
         private String nonce;
         private String timezone;
+        private String lang;
         private ExportFormat format;
+        private Boolean includeAttachments;
         private String theme;
         private String template;
 
@@ -217,8 +243,20 @@ public class ReportQueryParams {
             return this;
         }
 
+        /** Optional preferred language of the report (e.g. "en", "de"). */
+        public Builder lang(String lang) {
+            this.lang = lang;
+            return this;
+        }
+
         public Builder format(ExportFormat format) {
             this.format = format;
+            return this;
+        }
+
+        /** When true, the report and its data attachments are zipped together. */
+        public Builder includeAttachments(Boolean includeAttachments) {
+            this.includeAttachments = includeAttachments;
             return this;
         }
 

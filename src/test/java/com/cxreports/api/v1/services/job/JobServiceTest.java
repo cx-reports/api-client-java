@@ -1,6 +1,7 @@
 package com.cxreports.api.v1.services.job;
 
 import com.cxreports.api.base.services.api.IApiService;
+import com.cxreports.api.exceptions.ApiException;
 import com.cxreports.api.v1.models.*;
 import com.cxreports.api.v1.services.util.uri.IUriService;
 import com.cxreports.api.v1.services.workspace.IWorkspaceService;
@@ -8,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.util.NoSuchElementException;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -161,7 +161,8 @@ class JobServiceTest {
 
     @Test
     void getJobId_ShouldThrowIfJobKeyNull() {
-        assertThrows(NoSuchElementException.class,
+        ApiException ex = assertThrows(ApiException.class,
                 () -> jobService.getJobId(null));
+        assertEquals("Invalid job identification. Missing job id and code.", ex.getMessage());
     }
 }
