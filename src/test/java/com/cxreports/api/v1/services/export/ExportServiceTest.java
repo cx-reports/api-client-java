@@ -5,6 +5,8 @@ import com.cxreports.api.v1.models.*;
 import com.cxreports.api.v1.services.report.IReportService;
 import com.cxreports.api.v1.services.util.uri.IUriService;
 import com.cxreports.api.v1.services.workspace.IWorkspaceService;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,7 +33,7 @@ class ExportServiceTest {
 
     @BeforeEach
     void setup() {
-        service = new ExportService(workspaceService, apiService, uriService, reportService);
+        service = new ExportService(workspaceService, apiService, uriService, reportService, "UTC");
     }
 
     @Test
@@ -58,23 +60,26 @@ class ExportServiceTest {
     @Test
     void exportDocument_ShouldCallPostDocument() throws Exception {
 
-        ReportParams params = mock(ReportParams.class);
-        ReportQueryParams queryParams = mock(ReportQueryParams.class);
+        WorkspaceKey workspaceKey = new WorkspaceKey("ws-1");
+        ReportKey reportKey = new ReportKey(1);
+        ReportParams params = new ReportParams(workspaceKey, reportKey, null);
+        ObjectNode body = JsonNodeFactory.instance.objectNode().put("timezone", "UTC");
 
         URI uri = new URI("https://pdf-export");
         HttpResponse<byte[]> response = mock(HttpResponse.class);
 
-        when(params.getQueryParams()).thenReturn(queryParams);
-        when(reportService.getReportPdfDownloadUrl(params)).thenReturn(uri);
-        when(apiService.sendPostAsyncDocument(uri, queryParams))
+        when(workspaceService.getWorkspaceId(workspaceKey)).thenReturn("ws-1");
+        when(reportService.getReportId(reportKey)).thenReturn("1");
+        when(uriService.resolvePdfPath("ws-1", "1")).thenReturn(uri);
+        when(apiService.sendPostAsyncDocument(uri, body))
                 .thenReturn(CompletableFuture.completedFuture(response));
 
         HttpResponse<byte[]> result = service.exportDocument(params).join();
 
         assertEquals(response, result);
 
-        verify(reportService).getReportPdfDownloadUrl(params);
-        verify(apiService).sendPostAsyncDocument(uri, queryParams);
+        verify(reportService).getReportId(reportKey);
+        verify(apiService).sendPostAsyncDocument(uri, body);
         verifyNoMoreInteractions(reportService, apiService);
     }
 

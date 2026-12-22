@@ -30,10 +30,14 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class CxReportsClient implements IClient {
+    private static final Duration DEFAULT_REQUEST_TIMEOUT = Duration.ofSeconds(30);
+
     private final IApiService apiService;
     private final IUriService uriService;
     private final IReportService reportService;
@@ -49,22 +53,38 @@ public class CxReportsClient implements IClient {
     /**
      * Constructs a new CxReportsClient with the specified configuration.
      *
-     * @param baseUrl the base URL of the CxReports API (e.g., "<a href="https://api.cxreports.com">https://api.cxreports.com</a>")
+     * @param baseUrl the URL of the CxReports server with its sub-path, if any, and without /api/v1 (e.g., "<a href="https://api.cxreports.com">https://api.cxreports.com</a>")
      * @param authToken the authentication token for API requests generated via the CxReports client in the user settings
      * @param defaultWorkspaceId the default workspace ID to use when none is specified (may be null if a code is provided)
      * @param defaultWorkspaceCode the default workspace code as fallback identifier
      * @param defaultTimezone the default timezone for date/time operations (e.g., "UTC", "America/New_York")
      * @param httpClient the HTTP client instance to use for network requests
      * @throws IllegalArgumentException if any required parameter is null or invalid
+     * @implNote each request times out after 30 seconds; use the constructor with a request timeout to change that
      */
     public CxReportsClient(String baseUrl, String authToken, Integer defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient) {
-        this.apiService = new ApiService(authToken, httpClient);
+        this(baseUrl, authToken, defaultWorkspaceId, defaultWorkspaceCode, defaultTimezone, httpClient, DEFAULT_REQUEST_TIMEOUT);
+    }
+
+    /**
+     * Constructs a new CxReportsClient with a custom request timeout.
+     *
+     * @param baseUrl the URL of the CxReports server with its sub-path, if any, and without /api/v1
+     * @param authToken the authentication token for API requests generated via the CxReports client in the user settings
+     * @param defaultWorkspaceId the default workspace ID to use when none is specified (may be null if a code is provided)
+     * @param defaultWorkspaceCode the default workspace code as fallback identifier
+     * @param defaultTimezone the default timezone for date/time operations (e.g., "UTC", "America/New_York")
+     * @param httpClient the HTTP client instance to use for network requests
+     * @param requestTimeout how long to wait for the response to each request, including synchronous document generation
+     */
+    public CxReportsClient(String baseUrl, String authToken, Integer defaultWorkspaceId, String defaultWorkspaceCode, String defaultTimezone, HttpClient httpClient, Duration requestTimeout) {
+        this.apiService = new ApiService(authToken, httpClient, requestTimeout);
         this.uriService = new UriService(baseUrl);
         this.workspaceService = new WorkspaceService(apiService, uriService, defaultWorkspaceId, defaultWorkspaceCode);
         this.reportService = new ReportService(workspaceService, apiService, uriService, defaultTimezone);
         this.tempDataService = new TempDataService(apiService, uriService);
         this.nonceService = new NonceService(apiService, uriService);
-        this.exportService = new ExportService(workspaceService, apiService, uriService, reportService);
+        this.exportService = new ExportService(workspaceService, apiService, uriService, reportService, defaultTimezone);
         this.themeService = new ThemeService(workspaceService, uriService, apiService);
         this.reportTemplateService = new ReportTemplateService(workspaceService, uriService, apiService);
         this.reportTypeService = new ReportTypeService(workspaceService, uriService, apiService);
@@ -85,6 +105,11 @@ public class CxReportsClient implements IClient {
     @Override
     public CompletableFuture<HttpResponse<byte[]>> exportDocument(ReportParams params) throws JsonProcessingException, URISyntaxException {
         return exportService.exportDocument(params);
+    }
+
+    @Override
+    public CompletableFuture<HttpResponse<byte[]>> exportDocument(WorkspaceKey workspaceKey, ReportKey reportKey, ReportExportRequest request) throws URISyntaxException {
+        return exportService.exportDocument(workspaceKey, reportKey, request);
     }
 
     @Override
@@ -172,7 +197,22 @@ public class CxReportsClient implements IClient {
     }
 
     @Override
-    public CompletableFuture<Boolean> jobRunDeliver(JobParams params) throws URISyntaxException {
-        return jobService.deliver(params);
+    public CompletableFuture<JobRunEntries> getJobRunEntries(JobParams params, List<String> status, List<String> failure, Integer offset, Integer limit) throws URISyntaxException {
+        return jobService.getJobRunEntries(params, status, failure, offset, limit);
+    }
+
+    @Override
+    public CompletableFuture<Void> cancelJobRun(JobParams params) throws URISyntaxException {
+        return jobService.cancelJobRun(params);
+    }
+
+    @Override
+    public CompletableFuture<JobRunDeliverResult> jobRunDeliver(JobParams params) throws URISyntaxException {
+        return jobService.deliver(params, null);
+    }
+
+    @Override
+    public CompletableFuture<JobRunDeliverResult> jobRunDeliver(JobParams params, List<Integer> entryIds) throws URISyntaxException {
+        return jobService.deliver(params, entryIds);
     }
 }

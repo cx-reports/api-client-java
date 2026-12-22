@@ -8,8 +8,23 @@ package com.cxreports.api.exceptions;
  */
 public class ApiException extends RuntimeException {
 
+    private final Integer statusCode;
+
     public ApiException(String... messages) {
         super(concatStrings(messages));
+        this.statusCode = null;
+    }
+
+    public ApiException(int statusCode, String message) {
+        super(message);
+        this.statusCode = statusCode;
+    }
+
+    /**
+     * @return the HTTP status of the error response, or null when the error did not come from one
+     */
+    public Integer getStatusCode() {
+        return statusCode;
     }
 
     private static String concatStrings(String[] messages) {

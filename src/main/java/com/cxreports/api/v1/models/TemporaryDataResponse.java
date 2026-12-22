@@ -1,7 +1,6 @@
 package com.cxreports.api.v1.models;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -12,7 +11,6 @@ import java.util.Objects;
 public class TemporaryDataResponse {
     private final int tempDataId;
 
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
     private final OffsetDateTime expiryDate;
 
     @JsonCreator

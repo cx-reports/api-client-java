@@ -10,17 +10,27 @@ public  class JobRunEntriesStatus {
     private final Integer review;
     private final Integer completed;
     private final Integer errors;
+    private final Integer cancelled;
+    private final Integer expired;
+
+    public JobRunEntriesStatus(Integer queued, Integer review, Integer completed, Integer errors) {
+        this(queued, review, completed, errors, null, null);
+    }
 
     @JsonCreator
     public JobRunEntriesStatus(
             @JsonProperty("queued") Integer queued,
             @JsonProperty("review") Integer review,
             @JsonProperty("completed") Integer completed,
-            @JsonProperty("errors") Integer errors) {
+            @JsonProperty("errors") Integer errors,
+            @JsonProperty("cancelled") Integer cancelled,
+            @JsonProperty("expired") Integer expired) {
         this.queued = queued;
         this.review = review;
         this.completed = completed;
         this.errors = errors;
+        this.cancelled = cancelled;
+        this.expired = expired;
     }
 
     @JsonProperty("queued")
@@ -43,6 +53,18 @@ public  class JobRunEntriesStatus {
         return errors;
     }
 
+    /** Null when the server doesn't report it. */
+    @JsonProperty("cancelled")
+    public Integer getCancelled() {
+        return cancelled;
+    }
+
+    /** Entries in review whose documents were removed. Null when the server doesn't report it. */
+    @JsonProperty("expired")
+    public Integer getExpired() {
+        return expired;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -51,12 +73,14 @@ public  class JobRunEntriesStatus {
         return Objects.equals(queued, jobRunEntriesStatus.queued) &&
                 Objects.equals(review, jobRunEntriesStatus.review) &&
                 Objects.equals(completed, jobRunEntriesStatus.completed) &&
-                Objects.equals(errors, jobRunEntriesStatus.errors);
+                Objects.equals(errors, jobRunEntriesStatus.errors) &&
+                Objects.equals(cancelled, jobRunEntriesStatus.cancelled) &&
+                Objects.equals(expired, jobRunEntriesStatus.expired);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(queued, review, completed, errors);
+        return Objects.hash(queued, review, completed, errors, cancelled, expired);
     }
 
     @Override
@@ -66,6 +90,8 @@ public  class JobRunEntriesStatus {
                 ", review=" + review +
                 ", completed=" + completed +
                 ", errors=" + errors +
+                ", cancelled=" + cancelled +
+                ", expired=" + expired +
                 '}';
     }
 }

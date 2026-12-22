@@ -27,6 +27,8 @@ public class UriService implements IUriService {
     private final static String JOB_STATUS = "ws/%s/jobs/%s/runs/%d/status";
     private final static String JOB_REVIEW = "ws/%s/jobs/%s/runs/%d/generate-review-document";
     private final static String JOB_DELIVER = "ws/%s/jobs/%s/runs/%d/deliver";
+    private final static String JOB_ENTRIES = "ws/%s/jobs/%s/runs/%d/entries";
+    private final static String JOB_CANCEL = "ws/%s/jobs/%s/runs/%d/cancel";
 
     private final String baseUrl;
 
@@ -101,7 +103,8 @@ public class UriService implements IUriService {
 
     @Override
     public URI resolvePreviewPath(String workspaceId, String reportId, Map<String, Object> query) throws URISyntaxException {
-        return resolveEndpointUrlWithQuery(String.format(PREVIEW, workspaceId, reportId), query);
+        // The preview is a page of the web app, not an API endpoint.
+        return UriBuilder.getUri(baseUrl, "", String.format(PREVIEW, workspaceId, reportId), query);
     }
 
     @Override
@@ -132,6 +135,16 @@ public class UriService implements IUriService {
     @Override
     public URI resolveJobReviewDocumentPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException {
         return resolveEndpointUrl(String.format(JOB_REVIEW, workspaceId, jobId, runId));
+    }
+
+    @Override
+    public URI resolveJobRunEntriesPath(String workspaceId, String jobId, Integer runId, Map<String, Object> query) throws URISyntaxException {
+        return resolveEndpointUrlWithQuery(String.format(JOB_ENTRIES, workspaceId, jobId, runId), query);
+    }
+
+    @Override
+    public URI resolveJobCancelPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException {
+        return resolveEndpointUrl(String.format(JOB_CANCEL, workspaceId, jobId, runId));
     }
 
     @Override

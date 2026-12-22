@@ -8,6 +8,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpResponse;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public interface IClient {
@@ -43,12 +44,26 @@ public interface IClient {
      * parameters and data are sent in the request body instead of the query string, which
      * avoids URL length limits when passing large {@code params}/{@code data} payloads.</p>
      *
+     * <p>The nonce is not sent, and a {@code tempDataId} is refused because the server doesn't accept it here.
+     * Use {@link #exportDocument(WorkspaceKey, ReportKey, ReportExportRequest)} for password protection.</p>
+     *
      * @param params the report parameters including workspace, report identification, and query parameters
      * @return a CompletableFuture containing the HTTP response with the document content as a byte array
      * @throws JsonProcessingException if the report parameters cannot be serialized to JSON
      * @throws URISyntaxException      if the export URI is malformed
      */
     CompletableFuture<HttpResponse<byte[]>> exportDocument(ReportParams params) throws JsonProcessingException, URISyntaxException;
+
+    /**
+     * Sends an async POST request to render and download the report (PDF or other format).
+     *
+     * @param workspaceKey the workspace containing the report (null uses default workspace)
+     * @param reportKey the report to export
+     * @param request the report parameters, data, format and protection options (null exports with the defaults)
+     * @return a CompletableFuture containing the HTTP response with the document content as a byte array
+     * @throws URISyntaxException if the export URI is malformed
+     */
+    CompletableFuture<HttpResponse<byte[]>> exportDocument(WorkspaceKey workspaceKey, ReportKey reportKey, ReportExportRequest request) throws URISyntaxException;
 
     /**
      * Pushes temporary data to the specified workspace.
@@ -83,7 +98,7 @@ public interface IClient {
      *
      * <p>Each page describes a section of the report and includes its id, name, and
      * {@link com.cxreports.api.v1.models.ReportPageTypeEnum type} (page, subreport, or
-     * document-merge). Page numbers can be used with the {@code excludePages} option
+     * document-merge). Page ids can be used with the {@code excludePages} option
      * of {@link ExportParams} to omit pages from a generated document.</p>
      *
      * @param workspace the workspace containing the report (null uses the default workspace)
@@ -283,6 +298,8 @@ public interface IClient {
      * <p>Use {@link #getExportStatus} to check when the document is ready,
      * then {@link #downloadCompletedFile} to retrieve it.</p>
      *
+     * <p>The request fails if any entry failed to generate, was cancelled or is still being generated.</p>
+     *
      * @param params the job parameters containing workspace, job, and job run identifiers
      * @return a CompletableFuture containing {@link AsyncReportGenerationResponse}
      *         with temporary file ID for tracking generation progress
@@ -291,19 +308,55 @@ public interface IClient {
     CompletableFuture<AsyncReportGenerationResponse> generateReviewDocument(JobParams params) throws URISyntaxException;
 
     /**
-     * Delivers all entries for a job run after approval.
+     * Retrieves the entries of a job run, one page at a time.
      *
-     * <p>This method finalizes and delivers all entries associated with
-     * the specified job run. It should only be called after the job run
-     * has been reviewed and approved. The delivery process executes
-     * synchronously and returns a boolean indicating success.</p>
-     *
-     * <p>This operation is typically the final step in a job run workflow
-     * for jobs that require review before delivery.</p>
+     * <p>Requires CxReports 1.30.0 or newer.</p>
      *
      * @param params the job parameters containing workspace, job, and job run identifiers
-     * @return a CompletableFuture containing {@link Boolean} indicating delivery success
+     * @param status return only entries with one of these statuses: queued, review, completed, failed, cancelled, expired (null returns all)
+     * @param failure return only failed entries with one of these failures: generation, delivery, partial-delivery (null returns all)
+     * @param offset number of entries to skip (null uses the server default, 0)
+     * @param limit number of entries to return, from 1 to 1000 (null uses the server default, 100)
+     * @return a CompletableFuture containing {@link JobRunEntries} with the page and the total number of matching entries
+     * @throws URISyntaxException if the entries endpoint URI is malformed
+     */
+    CompletableFuture<JobRunEntries> getJobRunEntries(JobParams params, List<String> status, List<String> failure, Integer offset, Integer limit) throws URISyntaxException;
+
+    /**
+     * Cancels a job run.
+     *
+     * <p>Entries that have not started are skipped. An entry that is being processed is finished first.
+     * Requires CxReports 1.29.0 or newer.</p>
+     *
+     * @param params the job parameters containing workspace, job, and job run identifiers
+     * @return a CompletableFuture that completes when the run is cancelled
+     * @throws URISyntaxException if the cancel endpoint URI is malformed
+     */
+    CompletableFuture<Void> cancelJobRun(JobParams params) throws URISyntaxException;
+
+    /**
+     * Delivers all undelivered entries of a job run.
+     *
+     * <p>This is typically the final step for jobs that require review before delivery. The deliveries
+     * are queued, and the call returns without waiting for them. It is safe to repeat: entries that
+     * were already delivered are not sent again. Entries that wait for review are delivered too, because
+     * the call approves them. To retry only some entries, use {@link #jobRunDeliver(JobParams, List)}.</p>
+     *
+     * <p>Requires CxReports 1.30.0 or newer.</p>
+     *
+     * @param params the job parameters containing workspace, job, and job run identifiers
+     * @return a CompletableFuture containing {@link JobRunDeliverResult} with what was queued and what was skipped
      * @throws URISyntaxException if the delivery endpoint URI is malformed
      */
-    CompletableFuture<Boolean> jobRunDeliver(JobParams params) throws URISyntaxException;
+    CompletableFuture<JobRunDeliverResult> jobRunDeliver(JobParams params) throws URISyntaxException;
+
+    /**
+     * Delivers the given entries of a job run. See {@link #jobRunDeliver(JobParams)}.
+     *
+     * @param params the job parameters containing workspace, job, and job run identifiers
+     * @param entryIds ids of the entries to deliver, at most 10000 (null delivers the whole run)
+     * @return a CompletableFuture containing {@link JobRunDeliverResult} with what was queued and what was skipped
+     * @throws URISyntaxException if the delivery endpoint URI is malformed
+     */
+    CompletableFuture<JobRunDeliverResult> jobRunDeliver(JobParams params, List<Integer> entryIds) throws URISyntaxException;
 }

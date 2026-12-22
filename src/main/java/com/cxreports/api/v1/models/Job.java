@@ -1,7 +1,6 @@
 package com.cxreports.api.v1.models;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.OffsetDateTime;
@@ -14,8 +13,6 @@ public class Job {
     private final String code;
     private final Boolean reviewRequired;
     private final Boolean isActive;
-
-    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
     private final OffsetDateTime lastRunTime;
 
     @JsonCreator
