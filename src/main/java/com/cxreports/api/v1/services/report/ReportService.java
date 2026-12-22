@@ -57,13 +57,6 @@ public class ReportService implements IReportService {
     }
 
     @Override
-    public URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException {
-        String workspaceId = workspaceService.getWorkspaceId(params.getWorkspace());
-        String reportId = getReportId(params.getReport());
-        return uriService.resolvePdfPath(workspaceId, reportId);
-    }
-
-    @Override
     public URI getReportPdfDownloadUrlWithQuery(ReportParams params) throws JsonProcessingException, URISyntaxException {
         String workspaceId = workspaceService.getWorkspaceId(params.getWorkspace());
         String reportId = getReportId(params.getReport());

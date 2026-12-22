@@ -4,8 +4,10 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class UriBuilder {
     public static URI getUri(
@@ -14,9 +16,8 @@ public class UriBuilder {
             String endpointPath,
             Map<String, Object> queryParams) throws URISyntaxException {
 
-        String path = removeTrailingSlash(apiPath) + "/" + removeLeadingSlash(endpointPath);
-
         URI baseUri = new URI(baseUrl);
+        String path = removeTrailingSlash(baseUri.getPath()) + removeTrailingSlash(apiPath) + "/" + removeLeadingSlash(endpointPath);
         // Build the scheme/authority/path portion, letting URI escape the path component.
         URI withPath = new URI(baseUri.getScheme(), baseUri.getAuthority(), path, null, null);
 
@@ -26,7 +27,8 @@ public class UriBuilder {
 
         String queryString = queryParams.entrySet().stream()
                 .filter(e -> e.getValue() != null)
-                .map(e -> encode(e.getKey()) + "=" + encode(String.valueOf(e.getValue())))
+                .flatMap(e -> (e.getValue() instanceof Collection ? ((Collection<?>) e.getValue()).stream() : Stream.of(e.getValue()))
+                        .map(value -> encode(e.getKey()) + "=" + encode(String.valueOf(value))))
                 .collect(Collectors.joining("&"));
 
         if (queryString.isEmpty()) {

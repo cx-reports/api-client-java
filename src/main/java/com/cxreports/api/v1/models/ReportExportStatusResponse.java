@@ -1,9 +1,10 @@
 package com.cxreports.api.v1.models;
 
 
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.cxreports.api.util.UtcDateTimeDeserializer;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import java.time.OffsetDateTime;
 
@@ -61,7 +62,7 @@ public class ReportExportStatusResponse {
     }
 
     @JsonProperty("expiryTime")
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
+    @JsonDeserialize(using = UtcDateTimeDeserializer.class)
     public OffsetDateTime getExpiryTime() {
         return expiryTime;
     }

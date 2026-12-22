@@ -14,7 +14,6 @@ public interface IReportService {
     CompletableFuture<Report[]> getReportsAsync(String workspaceId, String type) throws URISyntaxException;
     CompletableFuture<ReportPage[]> getReportPagesAsync(String workspaceId, String reportIdOrTypeCode) throws URISyntaxException;
     URI getReportPreviewUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
-    URI getReportPdfDownloadUrl(ReportParams params) throws JsonProcessingException, URISyntaxException;
     URI getReportPdfDownloadUrlWithQuery(ReportParams params) throws JsonProcessingException, URISyntaxException;
 
     String getReportId(ReportKey report);

@@ -14,10 +14,14 @@ public class ResponseService implements IResponseService {
 
     @Override
     public <T> CompletableFuture<HttpResponse<T>> handleErrorResponse(HttpResponse<T> response) {
-        String errorMessage = String.format("HTTP %d: %s", response.statusCode(), response.body());
+        Object body = response.body();
+        if (body instanceof byte[]) {
+            body = new String((byte[]) body, StandardCharsets.UTF_8);
+        }
+        String errorMessage = String.format("HTTP %d: %s", response.statusCode(), body);
 
         // TODO: Create specific exceptions based on status codes
-        ApiException exception = new ApiException(errorMessage);
+        ApiException exception = new ApiException(response.statusCode(), errorMessage);
 
         return CompletableFuture.failedFuture(exception);
     }

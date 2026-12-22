@@ -21,6 +21,7 @@ public class ExportParams {
     private Integer tempDataId;
     private String theme;
     private String template;
+    private Boolean accessible;
 
     @JsonCreator
     public ExportParams(JsonNode params, JsonNode data, String lang, String timezone, ExportFormat format, Boolean includeAttachments, List<Integer> excludePages, Integer tempDataId, String theme, String template) {
@@ -90,6 +91,7 @@ public class ExportParams {
         this.includeAttachments = includeAttachments;
     }
 
+    /** Ids of the pages to leave out, as returned by the report pages endpoint. These are not page numbers. */
     @JsonProperty("excludePages")
     public List<Integer> getExcludePages() {
         return excludePages;
@@ -128,6 +130,16 @@ public class ExportParams {
         this.template = template;
     }
 
+    /** When true, the PDF is generated as an accessible document (PDF/UA-1). */
+    @JsonProperty("accessible")
+    public Boolean getAccessible() {
+        return accessible;
+    }
+
+    public void setAccessible(Boolean accessible) {
+        this.accessible = accessible;
+    }
+
     @Override
     public String toString() {
         return "ReportExportRequest{" +
@@ -141,6 +153,7 @@ public class ExportParams {
                 ", tempDataId=" + tempDataId +
                 ", theme='" + theme + '\'' +
                 ", template='" + template + '\'' +
+                ", accessible=" + accessible +
                 '}';
     }
 }

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The CxReports Java API Client provides a comprehensive, easy-to-use interface for interacting with the CxReports API. This library allows developers to preview reports, download reports as PDFs, manage workspaces, handle temporary data, perform asynchronous document exports, and execute batch job workflows with full Java 11+ support.
+Java client for the CxReports API. It can list workspaces and reports, preview and export reports, upload temporary data, and run jobs.
 
 **Features**
 
@@ -51,7 +51,7 @@ HttpClient httpClient = HttpClient.newBuilder()
 
 // Initialize the CxReports client
 CxReportsClient client = new CxReportsClient(
-    "https://your-cxreports-server.com",  // Base URL
+    "https://your-cxreports-server.com",  // Server URL, without /api/v1
     "your-personal-access-token",         // Auth Token
     123,                                  // Default Workspace ID
     "DEFAULT_WS",                        // Default Workspace Code
@@ -59,6 +59,30 @@ CxReportsClient client = new CxReportsClient(
     httpClient                           // HTTP Client
 );
 ```
+
+Each request times out after 30 seconds. This includes generating a document with `downloadPdfAsync` or `exportDocument`. To allow more time, pass a timeout as the last argument:
+```java
+CxReportsClient client = new CxReportsClient(
+    "https://your-cxreports-server.com", "your-personal-access-token",
+    123, "DEFAULT_WS", "UTC", httpClient,
+    Duration.ofMinutes(2)
+);
+```
+
+### Handling errors
+
+An error response completes the returned future with an `ApiException`. It holds the server's message and the HTTP status:
+```java
+try {
+    client.getWorkspacesAsync().get();
+} catch (ExecutionException e) {
+    if (e.getCause() instanceof ApiException) {
+        ApiException error = (ApiException) e.getCause();
+        System.out.println(error.getStatusCode() + " " + error.getMessage());
+    }
+}
+```
+`getStatusCode()` is null when the error did not come from an error response, for example when a response could not be read.
 
 ### Working with the Client
 
@@ -92,8 +116,15 @@ ReportType[] workspaceTypes = client.getReportTypes(workspace).get();
 // - code: unique identifier
 // - name: human-readable name
 // - description: type description
-// - defaultReport: associated default report metadata
+// - defaultReportId, defaultReportName: the default report of the type (may be null)
 ```
+
+#### Getting report pages
+```java
+ReportPage[] pages = client.getReportPages(new WorkspaceKey(456), new ReportKey(109)).get();
+// Each ReportPage has: id (Integer), name (String), type (PAGE, SUBREPORT or DOCUMENT_MERGE)
+```
+`ReportKey` takes a report id, or a report type code to use the default report of that type: `new ReportKey(null, "invoice")`.
 
 #### Getting themes and report templates
 
@@ -113,8 +144,10 @@ ReportTemplate[] workspaceTemplates = client.getReportTemplates(new WorkspaceKey
 ```
 
 #### Report export
+
+The samples use text blocks, which need Java 15 or newer. On older versions, use regular strings.
 ```java
-var objectMapper = ObjectMapperUtility.getInstance();
+var objectMapper = new ObjectMapper();
 
 String reportData = """
 {
@@ -145,42 +178,72 @@ String reportParams = """
 var dataJson = objectMapper.readTree(reportData);
 var paramsJson = objectMapper.readTree(reportParams);
 
-// Create a nonce token if generating a download link that will be accessed 
-// from an unauthorized client or sending a preview url to an iframe
-String nonce = client.createNonceAuthToken().get().getNonce();
-
-
-// The data can optionally be pushed to the server, using the tempDataService,  
+// The data can optionally be pushed to the server, using pushTemporaryData,
 // where it will be stored temporarily and can be used as a datasource for the exported reports
 
 
 var queryParams = new ReportQueryParams.Builder()
-                .params(paramsNode)
-                .data(dataNode)
-                .nonce(nonce) //optional
+                .params(paramsJson)
+                .data(dataJson)
                 .theme("DARK")      // optional: theme code for export styling
                 .template("INVOICE") // optional: report template code
+                .accessible(true)    // optional: accessible PDF (PDF/UA-1), requires CxReports 1.27.0 or newer
                 .build();
 
 // The download methods return the received HttpResponse<byte[]> and it is up to the user to process it as needed
 var pdfResponse = client.downloadPdfAsync(new ReportParams(
                 new WorkspaceKey(33),           // Workspace
-                new ReportKey(109),             // Report template ID
+                new ReportKey(109),             // Report ID
                 queryParams
 	            )).get();
+```
+
+#### Preview and download links
+
+To show a report in an iframe or give a browser a download link, create the URL with a nonce. The browser then doesn't need an access token. A nonce works once, so create a new one for each link:
+```java
+String nonce = client.createNonceAuthToken().get().getNonce();
+
+ReportParams linkParams = new ReportParams(
+    new WorkspaceKey(33),
+    new ReportKey(109),
+    new ReportQueryParams.Builder().params(paramsJson).nonce(nonce).build()
+);
+
+URI previewUrl = client.getReportPreviewUrl(linkParams);
+// or, for a download link: client.getReportPdfDownloadUrl(linkParams)
 ```
 
 #### Export to a specific filetype
 ```java
 var queryParams = new ReportQueryParams.Builder()
-                .params(paramsNode)
-                .data(dataNode)
+                .params(paramsJson)
+                .data(dataJson)
                 .theme("DARK")           // optional
                 .template("INVOICE")     // optional
                 .format(ExportFormat.HTML) // or any other supported format
-                ...
                 .build();
 ```
+
+#### Export with a POST request
+
+`exportDocument` sends the parameters and data in the request body, so large data doesn't run into URL length limits. It can also protect the document with a password:
+```java
+var request = new ReportExportRequest.Builder()
+                .params(paramsJson)
+                .data(dataJson)
+                .format(ExportFormat.PDF)
+                .password("open-sesame")  // optional: PDF, DOCX, XLSX and PPTX
+                .allowPrinting(true)      // optional: PDF only
+                .allowCopying(false)      // optional: PDF only
+                .build();
+
+HttpResponse<byte[]> response = client.exportDocument(
+                new WorkspaceKey(33), new ReportKey(109), request).get();
+```
+The password and permissions require CxReports 1.26.1 or newer, and 1.29.0 for a DOCX, XLSX or PPTX password. Versions before 1.26.1 ignore them and return an unprotected document.
+
+`exportDocument` doesn't take a `tempDataId`. To use temporary data, call `downloadPdfAsync` or `startDocumentExport`.
 
 #### Working with Workspaces
 ```java
@@ -206,13 +269,13 @@ String reportData = """
 
 var dataJson = objectMapper.readTree(reportData);
 Integer tempDataId = client.pushTemporaryData(
-	                 dataNode,
+	                 dataJson,
 	                 OffsetDateTime.now().plusMinutes(10),  // 10 minute expiration
 	                 new WorkspaceKey(33)
 	            ).get().getTempDataId();
 
 var queryParams = new ReportQueryParams.Builder()
-                .params(paramsNode)
+                .params(paramsJson)
                 .tempDataId(tempDataId)
                 .build();
 ```
@@ -222,16 +285,39 @@ var queryParams = new ReportQueryParams.Builder()
 This is recommended for larger reports which take a long time to export and can cause a connection timeout.
 This way, the export is being prepared in the background and once it is complete, the document can be fetched.
 
-`ExportParams` supports optional `theme` and `template` (set via setters); they are sent in the request body only, not in the params dictionary.
+All values in `ExportParams` are optional. `excludePages` takes page ids from `getReportPages`, not page numbers.
 ```java
-// 1. Start the export with the configured parameters, workspace and report info
-var response =  client.startDocumentExport(workspaceKey, reportKey, params).get();
+WorkspaceKey workspaceKey = new WorkspaceKey(33);
+ExportParams params = new ExportParams(
+    paramsJson,
+    dataJson,
+    "en",              // Language
+    "Europe/Berlin",   // Timezone
+    ExportFormat.PDF,
+    false,             // Include attachments
+    null,              // Ids of pages to exclude
+    null,              // Temporary data id
+    "DARK",            // Theme
+    "INVOICE"          // Report template
+);
+params.setAccessible(true);
 
-// 2. Check the export status
-var status = client.getExportStatus(workspaceId, response.tempFileId).get();
+// 1. Start the export
+var response = client.startDocumentExport(workspaceKey, new ReportKey(109), params).get();
 
-// 3. If the status returns `completed` you can fetch the document
-var documentHttpResponse = client.downloadCompletedFile(workspaceId, tempFileId).get();
+// 2. Wait until the status is no longer "InProgress"
+ReportExportStatusResponse status;
+do {
+    Thread.sleep(2000);
+    status = client.getExportStatus(workspaceKey, response.getTemporaryFileId()).get();
+} while ("InProgress".equals(status.getStatus()));
+
+// 3. Download the document
+if (status.isReady()) {
+    var documentHttpResponse = client.downloadCompletedFile(workspaceKey, response.getTemporaryFileId()).get();
+} else {
+    System.out.println("Export failed: " + status.getErrorMessage());
+}
 ```
 
 #### Working with Jobs
@@ -261,7 +347,7 @@ Job[] workspaceJobs = client.getJobs(workspace).get();
 
 Execute a job with custom parameters and data:
 ```java
-var objectMapper = ObjectMapperUtility.getInstance();
+var objectMapper = new ObjectMapper();
 
 // Prepare job run parameters
 String jobRunParams = """
@@ -284,13 +370,15 @@ String jobRunData = """
 var paramsJson = objectMapper.readTree(jobRunParams);
 var dataJson = objectMapper.readTree(jobRunData);
 
-// Create job run request
-JobRunRequest request = new JobRunRequest(paramsJson, dataJson);
+// Create job run request. The optional idempotency key (up to 255 characters) makes it safe to retry:
+// repeating the request with the same key returns the run that was already started.
+// Requires CxReports 1.30.0 or newer.
+JobRunRequest request = new JobRunRequest(paramsJson, dataJson, UUID.randomUUID().toString());
 
 // Start the job run
 JobParams jobParams = new JobParams(
-    new WorkspaceKey(456),  // Workspace
-    "MONTHLY_REPORT"        // Job code or ID
+    new WorkspaceKey(456),        // Workspace
+    new JobKey("MONTHLY_REPORT")  // Job code or ID
 );
 
 JobRun jobRun = client.startNewJobRun(jobParams, request).get();
@@ -304,29 +392,62 @@ Poll the job run status to track progress:
 // Add job run ID to params
 JobParams statusParams = new JobParams(
     new WorkspaceKey(456),
-    "MONTHLY_REPORT",
+    new JobKey("MONTHLY_REPORT"),
     jobRunId
 );
 
 // Check status
 JobRunStatus status = client.getJobRunStatus(statusParams).get();
+JobRunEntriesStatus counts = status.getStatus();
 
-if (status.isFinished()) {
-    System.out.println("Job run completed!");
-    System.out.println("Status: " + status.getStatus());
-    System.out.println("Entries processed: " + status.getEntries().length);
+if (Boolean.TRUE.equals(status.getCancelled())) {
+    System.out.println("Job run was cancelled.");
+} else if (status.getFinished()) {
+    System.out.println("Job run finished, entries: " + status.getEntries() + ", errors: " + counts.getErrors());
+} else if (counts.getQueued() == 0 && counts.getReview() > 0) {
+    System.out.println("Job run is waiting for review.");
 } else {
     System.out.println("Job run still in progress...");
 }
 ```
+`getFinished()` stays false while entries wait for review. Entries are created in the background after the run starts, and until then `getFinished()` is true and `getEntries()` is 0.
+
+##### Listing the entries of a job run
+
+Get the entries of a run with the result of each delivery, for example to find out what failed. Requires CxReports 1.30.0 or newer.
+```java
+JobRunEntries page = client.getJobRunEntries(
+    statusParams,
+    List.of("failed", "expired"),  // Statuses (null for all)
+    null,                          // Failures: generation, delivery, partial-delivery (null for all)
+    0,                             // Offset
+    100                            // Limit, up to 1000
+).get();
+
+System.out.println("Matching entries: " + page.getTotal());
+for (JobRunEntry entry : page.getEntries()) {
+    System.out.println(entry.getId() + " " + entry.getStatus() + " " + entry.getFailure());
+    for (JobRunEntryDelivery delivery : entry.getDeliveries()) {
+        System.out.println("  " + delivery.getType() + " " + delivery.getStatus() + " " + delivery.getMessage());
+    }
+}
+```
+
+##### Cancelling a job run
+
+Entries that have not started are skipped. An entry that is being generated is finished first. Requires CxReports 1.29.0 or newer.
+```java
+client.cancelJobRun(statusParams).get();
+```
 
 ##### Generating a review document
 
-For jobs that require review, generate a consolidated document containing all job run entries:
+For jobs that require review, generate a consolidated document of the entries that wait for review. The request fails if any entry failed to generate, was cancelled or is still being generated:
 ```java
+WorkspaceKey workspace = new WorkspaceKey(456);
 JobParams reviewParams = new JobParams(
-    new WorkspaceKey(456),
-    "MONTHLY_REPORT",
+    workspace,
+    new JobKey("MONTHLY_REPORT"),
     jobRunId
 );
 
@@ -338,11 +459,11 @@ Integer tempFileId = response.getTemporaryFileId();
 ReportExportStatusResponse exportStatus;
 do {
     Thread.sleep(2000); // Wait 2 seconds between checks
-    exportStatus = client.getExportStatus(456, tempFileId).get();
-} while (!exportStatus.isCompleted());
+    exportStatus = client.getExportStatus(workspace, tempFileId).get();
+} while ("InProgress".equals(exportStatus.getStatus()));
 
-// Download the completed review document
-HttpResponse<byte[]> documentResponse = client.downloadCompletedFile(456, tempFileId).get();
+// Download the completed review document (fails with an ApiException if the generation failed)
+HttpResponse<byte[]> documentResponse = client.downloadCompletedFile(workspace, tempFileId).get();
 byte[] documentBytes = documentResponse.body();
 
 // Save to file
@@ -351,21 +472,24 @@ Files.write(Paths.get("review-document.pdf"), documentBytes);
 
 ##### Delivering job run results
 
-After reviewing and approving the job run, deliver all entries:
+After reviewing and approving the job run, deliver what is not delivered yet. This also retries failed deliveries. Entries that wait for review are delivered too, because the call approves them. To retry only some entries, pass their ids. The deliveries are queued, and it is safe to repeat the call. Requires CxReports 1.30.0 or newer.
 ```java
 JobParams deliveryParams = new JobParams(
     new WorkspaceKey(456),
-    "MONTHLY_REPORT",
+    new JobKey("MONTHLY_REPORT"),
     jobRunId
 );
 
-Boolean delivered = client.jobRunDeliver(deliveryParams).get();
+JobRunDeliverResult result = client.jobRunDeliver(deliveryParams).get();
 
-if (delivered) {
-    System.out.println("Job run delivered successfully!");
-} else {
-    System.out.println("Delivery failed.");
+System.out.println("Deliveries queued: " + result.getDeliveriesQueued());
+System.out.println("Skipped: " + result.getSkipped());
+if (result.getMessage() != null) {
+    System.out.println(result.getMessage()); // why nothing was queued
 }
+
+// Or deliver only some entries, by id
+client.jobRunDeliver(deliveryParams, List.of(1001, 1002)).get();
 ```
 
 ##### Complete job workflow example
@@ -373,36 +497,47 @@ if (delivered) {
 Here's a complete workflow combining all job operations:
 ```java
 // 1. List available jobs
-Job[] jobs = client.getJobs(new WorkspaceKey(456)).get();
+WorkspaceKey workspace = new WorkspaceKey(456);
+Job[] jobs = client.getJobs(workspace).get();
 Job targetJob = Arrays.stream(jobs)
-    .filter(j -> j.getCode().equals("MONTHLY_REPORT"))
+    .filter(j -> "MONTHLY_REPORT".equals(j.getCode()))
     .findFirst()
     .orElseThrow();
 
 System.out.println("Starting job: " + targetJob.getName());
-System.out.println("Review required: " + targetJob.isReviewRequired());
+System.out.println("Review required: " + targetJob.getReviewRequired());
 
 // 2. Start job run
 JobRunRequest request = new JobRunRequest(paramsJson, dataJson);
-JobParams jobParams = new JobParams(new WorkspaceKey(456), targetJob.getCode());
+JobKey jobKey = new JobKey(targetJob.getCode());
+JobParams jobParams = new JobParams(workspace, jobKey);
 JobRun jobRun = client.startNewJobRun(jobParams, request).get();
 
 // 3. Monitor progress
-JobParams statusParams = new JobParams(
-    new WorkspaceKey(456),
-    targetJob.getCode(),
-    jobRun.getJobRunId()
-);
+JobParams statusParams = new JobParams(workspace, jobKey, jobRun.getJobRunId());
 
 JobRunStatus status;
+boolean preparing;
+boolean waitingForReview;
+int checksWithoutEntries = 0;
 do {
     Thread.sleep(5000); // Poll every 5 seconds
     status = client.getJobRunStatus(statusParams).get();
     System.out.println("Status: " + status.getStatus());
-} while (!status.isFinished());
+    // Entries are created in the background, so allow a minute for the first ones to appear
+    preparing = status.getEntries() == 0 && ++checksWithoutEntries < 12;
+    // A run is not finished while entries wait for review
+    waitingForReview = status.getStatus().getQueued() == 0 && status.getStatus().getReview() > 0;
+} while (preparing || (!status.getFinished() && !waitingForReview));
 
-// 4. If review is required, generate review document
-if (targetJob.isReviewRequired()) {
+// 4. If entries wait for review, generate review document
+if (status.getFinished()) {
+    // Without review, the run delivers its entries itself
+    System.out.println("Run finished, errors: " + status.getStatus().getErrors());
+} else if (status.getStatus().getErrors() > 0) {
+    // The review document can't be generated when an entry failed to generate
+    System.out.println("Some entries failed. Check them with getJobRunEntries before delivering.");
+} else {
     AsyncReportGenerationResponse reviewResponse = 
         client.generateReviewDocument(statusParams).get();
     
@@ -410,30 +545,26 @@ if (targetJob.isReviewRequired()) {
     ReportExportStatusResponse exportStatus;
     do {
         Thread.sleep(2000);
-        exportStatus = client.getExportStatus(456, reviewResponse.getTemporaryFileId()).get();
-    } while (!exportStatus.isCompleted());
+        exportStatus = client.getExportStatus(workspace, reviewResponse.getTemporaryFileId()).get();
+    } while ("InProgress".equals(exportStatus.getStatus()));
     
     // Download review document
     HttpResponse<byte[]> document = 
-        client.downloadCompletedFile(456, reviewResponse.getTemporaryFileId()).get();
+        client.downloadCompletedFile(workspace, reviewResponse.getTemporaryFileId()).get();
     Files.write(Paths.get("review.pdf"), document.body());
     
     System.out.println("Review document saved. Please review and approve.");
     
     // After manual review and approval...
-    Boolean delivered = client.jobRunDeliver(statusParams).get();
-    System.out.println("Delivered: " + delivered);
-} else {
-    // No review required, directly deliver
-    Boolean delivered = client.jobRunDeliver(statusParams).get();
-    System.out.println("Delivered: " + delivered);
+    JobRunDeliverResult result = client.jobRunDeliver(statusParams).get();
+    System.out.println("Deliveries queued: " + result.getDeliveriesQueued());
 }
 ```
 
 #### Export types
 
 The CxReports API supports exporting reports in multiple formats depending on the use case.  
-Choose the format using the `ExportFormat` enum in the `ReportQueryParams`.
+Choose the format using the `ExportFormat` enum in the `ReportQueryParams`, `ReportExportRequest` or `ExportParams`.
 
 | Format       | Enum Value          | Typical Use Case                                       |
 | ------------ | ------------------- | ------------------------------------------------------ |
@@ -450,7 +581,7 @@ Choose the format using the `ExportFormat` enum in the `ReportQueryParams`.
 For generating individual reports on-demand:
 
 1. Prepare report data and parameters
-2. Use `downloadPdfAsync()` or other format-specific methods
+2. Call `downloadPdfAsync()`, or `exportDocument()` for large data or password protection
 3. Process the returned `HttpResponse<byte[]>`
 
 ### Batch Report Processing with Jobs
@@ -464,7 +595,8 @@ For generating multiple reports in a single operation:
     - Generate review document with `generateReviewDocument()`
     - Download and review the consolidated document
     - Approve and deliver with `jobRunDeliver()`
-5. If no review is required, directly call `jobRunDeliver()`
+5. If no review is required, the run delivers its entries itself
+6. Find failed entries with `getJobRunEntries()` and retry their deliveries by passing their ids to `jobRunDeliver()`
 
 ### Asynchronous Large Report Export
 

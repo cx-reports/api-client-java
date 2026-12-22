@@ -15,12 +15,14 @@ import java.util.concurrent.CompletableFuture;
 
 public class ApiService implements IApiService {
     private final String authToken;
+    private final Duration requestTimeout;
     private final IHttpService httpService;
     private final ObjectMapperUtility objectMapper = ObjectMapperUtility.getInstance();
 
-    public ApiService(String authToken, HttpClient httpClient) {
+    public ApiService(String authToken, HttpClient httpClient, Duration requestTimeout) {
         this.httpService = new HttpService(httpClient);
         this.authToken = authToken;
+        this.requestTimeout = requestTimeout;
     }
 
     @Override
@@ -30,7 +32,7 @@ public class ApiService implements IApiService {
                     .uri(uri)
                     .header("Authorization", "Bearer " + authToken)
                     .GET()
-                    .timeout(Duration.ofSeconds(30))
+                    .timeout(requestTimeout)
                     .build();
 
             return httpService.sendAsyncJSON(request, classType);
@@ -46,7 +48,7 @@ public class ApiService implements IApiService {
                     .uri(uri)
                     .header("Authorization", "Bearer " + authToken)
                     .GET()
-                    .timeout(Duration.ofSeconds(30))
+                    .timeout(requestTimeout)
                     .build();
 
             return httpService.sendAsyncDocument(request);
@@ -62,7 +64,7 @@ public class ApiService implements IApiService {
                     .uri(uri)
                     .header("Authorization", "Bearer " + authToken)
                     .GET()
-                    .timeout(Duration.ofSeconds(30))
+                    .timeout(requestTimeout)
                     .build();
 
             @SuppressWarnings("unchecked")
@@ -84,7 +86,7 @@ public class ApiService implements IApiService {
                     .POST(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
-                    .timeout(Duration.ofSeconds(30))
+                    .timeout(requestTimeout)
                     .build();
 
             return httpService.sendAsyncJSON(request, classType);
@@ -109,7 +111,7 @@ public class ApiService implements IApiService {
                             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                             "application/json"
                     ))
-                    .timeout(Duration.ofSeconds(30))
+                    .timeout(requestTimeout)
                     .build();
 
             return httpService.sendAsyncDocument(request);

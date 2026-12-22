@@ -142,30 +142,6 @@ class ReportServiceTest {
     }
 
     @Test
-    void getReportPdfDownloadUrl_ShouldResolveWorkspace_AndReportId() throws Exception {
-
-        WorkspaceKey workspaceKey = mock(WorkspaceKey.class);
-        ReportKey reportKey = new ReportKey(55, null);
-
-        ReportParams params = new ReportParams(workspaceKey, reportKey, null);
-
-        String workspaceId = "ws-2";
-        URI expectedUri = new URI("https://pdf");
-
-        when(workspaceService.getWorkspaceId(workspaceKey)).thenReturn(workspaceId);
-        when(uriService.resolvePdfPath(workspaceId, "55")).thenReturn(expectedUri);
-
-        URI result = service.getReportPdfDownloadUrl(params);
-
-        assertEquals(expectedUri, result);
-
-        verify(workspaceService).getWorkspaceId(workspaceKey);
-        verify(uriService).resolvePdfPath(workspaceId, "55");
-        verifyNoMoreInteractions(workspaceService, uriService);
-        verifyNoInteractions(apiService);
-    }
-
-    @Test
     void getReportPdfDownloadUrlWithQuery_ShouldIncludeQuery() throws Exception {
 
         WorkspaceKey workspaceKey = mock(WorkspaceKey.class);

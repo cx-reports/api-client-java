@@ -7,6 +7,9 @@ import com.cxreports.api.v1.services.util.uri.IUriService;
 import com.cxreports.api.v1.services.workspace.IWorkspaceService;
 
 import java.net.URISyntaxException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -52,11 +55,33 @@ public class JobService implements  IJobService{
     }
 
     @Override
-    public CompletableFuture<Boolean> deliver(JobParams params) throws URISyntaxException {
+    public CompletableFuture<JobRunEntries> getJobRunEntries(JobParams params, List<String> status, List<String> failure, Integer offset, Integer limit) throws URISyntaxException {
         String workspaceId = workspaceService.getWorkspaceId(params.getWorkspaceKey());
         String jobId = getJobId(params.getJobIdOrCode());
         Integer runId = params.getJobRunId();
-        return apiService.sendPostAsyncJSON(uriService.resolveJobDeliveryPath(workspaceId, jobId, runId), null, Boolean.class);
+        Map<String, Object> query = new HashMap<>();
+        query.put("status", status);
+        query.put("failure", failure);
+        query.put("offset", offset);
+        query.put("limit", limit);
+        return apiService.sendGetAsyncJSON(uriService.resolveJobRunEntriesPath(workspaceId, jobId, runId, query), JobRunEntries.class);
+    }
+
+    @Override
+    public CompletableFuture<Void> cancelJobRun(JobParams params) throws URISyntaxException {
+        String workspaceId = workspaceService.getWorkspaceId(params.getWorkspaceKey());
+        String jobId = getJobId(params.getJobIdOrCode());
+        Integer runId = params.getJobRunId();
+        return apiService.sendPostAsyncJSON(uriService.resolveJobCancelPath(workspaceId, jobId, runId), null, Void.class);
+    }
+
+    @Override
+    public CompletableFuture<JobRunDeliverResult> deliver(JobParams params, List<Integer> entryIds) throws URISyntaxException {
+        String workspaceId = workspaceService.getWorkspaceId(params.getWorkspaceKey());
+        String jobId = getJobId(params.getJobIdOrCode());
+        Integer runId = params.getJobRunId();
+        Map<String, Object> body = entryIds == null ? Map.of() : Map.of("entryIds", entryIds);
+        return apiService.sendPostAsyncJSON(uriService.resolveJobDeliveryPath(workspaceId, jobId, runId), body, JobRunDeliverResult.class);
     }
 
     @Override

@@ -9,6 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -126,7 +128,7 @@ class JobServiceTest {
     }
 
     @Test
-    void deliver_ShouldResolveIdsAndPostBoolean() throws Exception {
+    void deliver_ShouldResolveIdsAndPostEntryIds() throws Exception {
         WorkspaceKey wk = new WorkspaceKey("ws123");
         JobKey jk = new JobKey(1, "code123");
         JobParams params = new JobParams(wk, jk, 123);
@@ -135,16 +137,19 @@ class JobServiceTest {
         when(uriService.resolveJobDeliveryPath("ws123", "1", 123))
                 .thenReturn(dummyUri);
 
+        JobRunDeliverResult expected =
+                new JobRunDeliverResult(2, 2, 2, 0, 0, null, null);
+
         when(apiService.sendPostAsyncJSON(
-                eq(dummyUri),
-                isNull(),
-                eq(Boolean.class)))
-                .thenReturn(CompletableFuture.completedFuture(true));
+                dummyUri,
+                Map.of("entryIds", List.of(4, 5)),
+                JobRunDeliverResult.class))
+                .thenReturn(CompletableFuture.completedFuture(expected));
 
-        Boolean result =
-                jobService.deliver(params).join();
+        JobRunDeliverResult result =
+                jobService.deliver(params, List.of(4, 5)).join();
 
-        assertTrue(result);
+        assertSame(expected, result);
     }
 
     @Test

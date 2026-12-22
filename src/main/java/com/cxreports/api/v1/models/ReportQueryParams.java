@@ -20,6 +20,7 @@ public class ReportQueryParams {
     private Boolean includeAttachments;
     private String theme;
     private String template;
+    private Boolean accessible;
 
     private ReportQueryParams(Builder builder) {
         this.params = builder.params;
@@ -32,6 +33,7 @@ public class ReportQueryParams {
         this.includeAttachments = builder.includeAttachments;
         this.theme = builder.theme;
         this.template = builder.template;
+        this.accessible = builder.accessible;
     }
 
     @JsonCreator
@@ -188,22 +190,32 @@ public class ReportQueryParams {
         this.template = template;
     }
 
+    /** When true, the PDF is generated as an accessible document (PDF/UA-1). */
+    @JsonProperty("accessible")
+    public Boolean getAccessible() {
+        return accessible;
+    }
+
+    public void setAccessible(Boolean accessible) {
+        this.accessible = accessible;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ReportQueryParams that = (ReportQueryParams) o;
-        return Objects.equals(params, that.params) && Objects.equals(data, that.data) && Objects.equals(tempDataId, that.tempDataId) && Objects.equals(nonce, that.nonce) && Objects.equals(timezone, that.timezone) && Objects.equals(lang, that.lang) && format == that.format && Objects.equals(includeAttachments, that.includeAttachments) && Objects.equals(theme, that.theme) && Objects.equals(template, that.template);
+        return Objects.equals(params, that.params) && Objects.equals(data, that.data) && Objects.equals(tempDataId, that.tempDataId) && Objects.equals(nonce, that.nonce) && Objects.equals(timezone, that.timezone) && Objects.equals(lang, that.lang) && format == that.format && Objects.equals(includeAttachments, that.includeAttachments) && Objects.equals(theme, that.theme) && Objects.equals(template, that.template) && Objects.equals(accessible, that.accessible);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(params, data, tempDataId, nonce, timezone, lang, format, includeAttachments, theme, template);
+        return Objects.hash(params, data, tempDataId, nonce, timezone, lang, format, includeAttachments, theme, template, accessible);
     }
 
     @Override
     public String toString() {
-        return "ReportQueryParams{" + "params=" + params + ", data=" + data + ", tempDataId=" + tempDataId + ", nonce='" + nonce + '\'' + ", timezone='" + timezone + '\'' + ", lang='" + lang + '\'' + ", format=" + format + ", includeAttachments=" + includeAttachments + ", theme='" + theme + '\'' + ", template='" + template + '\'' + '}';
+        return "ReportQueryParams{" + "params=" + params + ", data=" + data + ", tempDataId=" + tempDataId + ", nonce='" + nonce + '\'' + ", timezone='" + timezone + '\'' + ", lang='" + lang + '\'' + ", format=" + format + ", includeAttachments=" + includeAttachments + ", theme='" + theme + '\'' + ", template='" + template + '\'' + ", accessible=" + accessible + '}';
     }
 
     public static class Builder {
@@ -217,6 +229,7 @@ public class ReportQueryParams {
         private Boolean includeAttachments;
         private String theme;
         private String template;
+        private Boolean accessible;
 
         public Builder params(JsonNode params) {
             this.params = params;
@@ -269,6 +282,12 @@ public class ReportQueryParams {
         /** Optional report template code for PDF/report export. */
         public Builder template(String template) {
             this.template = template;
+            return this;
+        }
+
+        /** When true, the PDF is generated as an accessible document (PDF/UA-1). */
+        public Builder accessible(Boolean accessible) {
+            this.accessible = accessible;
             return this;
         }
 

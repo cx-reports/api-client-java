@@ -7,7 +7,6 @@ import com.cxreports.api.v1.models.WorkspaceKey;
 import com.cxreports.api.v1.services.util.uri.IUriService;
 
 import java.net.URISyntaxException;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 public class WorkspaceService implements IWorkspaceService {

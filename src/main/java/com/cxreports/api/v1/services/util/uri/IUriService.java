@@ -45,6 +45,10 @@ public interface IUriService {
 
     URI resolveJobReviewDocumentPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException;
 
+    URI resolveJobRunEntriesPath(String workspaceId, String jobId, Integer runId, Map<String, Object> query) throws URISyntaxException;
+
+    URI resolveJobCancelPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException;
+
     URI resolveJobRunStatusPath(String workspaceId, String jobId, Integer runId) throws URISyntaxException;
 
     URI resolveJobRunsPath(String workspaceId, String jobId) throws URISyntaxException;
